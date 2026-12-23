@@ -13,7 +13,7 @@ import type { MenuAnchor } from '../components/Menu'
 import type { Entry, ListFull, Removal } from './api'
 import { qtyText, view } from './engine'
 import { AddedBy, FoodIcon } from './ui'
-import { useLang, when } from './util'
+import { useLang, useLocale, when } from './util'
 
 const MINUTE = 60_000
 const HISTORY = 20
@@ -36,6 +36,7 @@ function useNames(list: ListFull) {
 export function EntryRows({ entries, list, canEdit, onBought, onOpen, onRemove, onMenu }: { entries: Entry[]; list: ListFull; canEdit: boolean; onBought: (entry: Entry) => void; onOpen: (entry: Entry) => void; onRemove?: (entry: Entry) => void; onMenu?: (entry: Entry, anchor: MenuAnchor) => void }) {
   const { t } = useTranslation()
   const lang = useLang()
+  const locale = useLocale()
   const name = useNames(list)
   return (
     <div className="nb-rows">
@@ -80,8 +81,8 @@ export function EntryRows({ entries, list, canEdit, onBought, onOpen, onRemove, 
                   {amount && <span className="shrink-0 text-[13px] font-semibold text-[var(--act)]">{amount}</span>}
                   {v.sub && <span className="truncate text-xs text-mist-500">{v.sub}</span>}
                 </span>
-                <span className="block truncate text-xs text-mist-500" title={new Date(entry.added_at).toLocaleString(lang)}>
-                  {t('basket.addedBy', { name: name(entry.added_by), when: when(entry.added_at, lang) })}
+                <span className="block truncate text-xs text-mist-500" title={new Date(entry.added_at).toLocaleString(locale)}>
+                  {t('basket.addedBy', { name: name(entry.added_by), when: when(entry.added_at) })}
                   {entry.store ? ` · @${entry.store}` : ''}
                 </span>
                 {entry.comment && <span className="block truncate text-xs text-[var(--act)]">{entry.comment}</span>}
@@ -111,6 +112,7 @@ type Gone = { key: string; at: string; by: number | null; addedAt: string; added
 export function History({ list, canEdit, folded = false, onClear, onAgain }: { list: ListFull; canEdit: boolean; folded?: boolean; onClear?: () => void; onAgain: (thing: Entry | Removal) => void }) {
   const { t } = useTranslation()
   const lang = useLang()
+  const locale = useLocale()
   const name = useNames(list)
   const [all, setAll] = useState(false)
   const [opened, setOpened] = useState(false)
@@ -129,7 +131,7 @@ export function History({ list, canEdit, folded = false, onClear, onAgain }: { l
           <span className="font-semibold">{t('basket.history')}</span>
           <span className="text-mist-500">
             {' · '}
-            {view(last.thing, lang).label}, {t(last.bought ? 'basket.boughtBy' : 'basket.removedBy', { name: name(last.by), when: when(last.at, lang) })}
+            {view(last.thing, lang).label}, {t(last.bought ? 'basket.boughtBy' : 'basket.removedBy', { name: name(last.by), when: when(last.at) })}
           </span>
         </span>
         <ChevronRight className="h-4 w-4 shrink-0 text-mist-500" aria-hidden />
@@ -163,11 +165,11 @@ export function History({ list, canEdit, folded = false, onClear, onAgain }: { l
                     <span className={'truncate font-semibold ' + (row.bought ? '' : 'line-through decoration-1')}>{v.label}</span>
                     {qtyText(row.thing, lang) && <span className="shrink-0 text-xs text-mist-500">{qtyText(row.thing, lang)}</span>}
                   </span>
-                  <span className="block truncate text-xs text-mist-500" title={new Date(row.at).toLocaleString(lang)}>
-                    {t(row.bought ? 'basket.boughtBy' : 'basket.removedBy', { name: name(row.by), when: when(row.at, lang) })} · {t(stood.key, { count: stood.count })}
+                  <span className="block truncate text-xs text-mist-500" title={new Date(row.at).toLocaleString(locale)}>
+                    {t(row.bought ? 'basket.boughtBy' : 'basket.removedBy', { name: name(row.by), when: when(row.at) })} · {t(stood.key, { count: stood.count })}
                   </span>
-                  <span className="block truncate text-[11px] text-mist-500" title={new Date(row.addedAt).toLocaleString(lang)}>
-                    {t('basket.addedBy', { name: name(row.addedBy), when: when(row.addedAt, lang) })}
+                  <span className="block truncate text-[11px] text-mist-500" title={new Date(row.addedAt).toLocaleString(locale)}>
+                    {t('basket.addedBy', { name: name(row.addedBy), when: when(row.addedAt) })}
                   </span>
                 </span>
               </div>

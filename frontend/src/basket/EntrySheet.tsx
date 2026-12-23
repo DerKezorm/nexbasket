@@ -12,7 +12,7 @@ import { basketApi, reloadLearned, type Entry, type EntryChange, type ListFull }
 import { categoryName, ITEMS, item, norm, unitLabel, view } from './engine'
 import { favoriteOf, scoped, toggleFavorite, useFavorites } from './favorites'
 import { FoodIcon } from './ui'
-import { useLang, when } from './util'
+import { decimalMark, useLang, useLocale, when } from './util'
 
 const UNITS = ['', 'g', 'kg', 'ml', 'l', 'pack', 'can', 'bottle']
 const STORES = ['Lidl', 'Aldi', 'Rewe', 'Edeka', 'Kaufland', 'dm']
@@ -21,6 +21,7 @@ const STORES = ['Lidl', 'Aldi', 'Rewe', 'Edeka', 'Kaufland', 'dm']
 export function EntrySheet({ entry, list, canEdit, focus, onPatch, onBought, onRemove, onClose, onChanged }: { entry: Entry; list: ListFull; canEdit: boolean; focus?: 'qty' | 'note'; onPatch: (change: EntryChange) => void; onBought: () => void; onRemove: () => void; onClose: () => void; onChanged?: () => void }) {
   const { t } = useTranslation()
   const lang = useLang()
+  const locale = useLocale()
   const v = view(entry, lang)
   const it = entry.item ? item(entry.item) : null
   const [picking, setPicking] = useState(!entry.item)
@@ -157,7 +158,7 @@ export function EntrySheet({ entry, list, canEdit, focus, onPatch, onBought, onR
             <button type="button" className="nb-chip w-11 px-0" aria-label="−" disabled={!canEdit} onClick={() => onPatch(entry.qty && entry.qty > step ? { qty: entry.qty - step } : { clear_qty: true })}>
               <Minus className="mx-auto h-4 w-4" />
             </button>
-            <span className="min-w-10 text-center text-lg font-bold tabular-nums text-mist-100">{String(entry.qty ?? 1).replace('.', lang === 'de' ? ',' : '.')}</span>
+            <span className="min-w-10 text-center text-lg font-bold tabular-nums text-mist-100">{String(entry.qty ?? 1).replace('.', decimalMark(locale))}</span>
             <button ref={more} type="button" className="nb-chip w-11 px-0" aria-label="+" disabled={!canEdit} onClick={() => onPatch({ qty: (entry.qty || (step === 1 ? 1 : 0)) + step })}>
               <Plus className="mx-auto h-4 w-4" />
             </button>
@@ -216,7 +217,7 @@ export function EntrySheet({ entry, list, canEdit, focus, onPatch, onBought, onR
           </div>
         </div>
 
-        <div className="text-xs text-mist-500">{t('basket.by', { name: by, when: when(entry.added_at, lang) })}</div>
+        <div className="text-xs text-mist-500">{t('basket.by', { name: by, when: when(entry.added_at) })}</div>
 
         {canEdit && (
           <div className="flex gap-2">
