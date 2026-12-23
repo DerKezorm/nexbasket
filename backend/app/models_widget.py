@@ -1,4 +1,5 @@
-"""Where the widgets of a paired device hear that something changed (``services/widget_push.py``)."""
+"""Where the widgets of a paired device hear that something changed (``services/widget_push.py``; the rows of the
+shared module geraete, ``GeraeteStore``)."""
 
 from __future__ import annotations
 
@@ -18,5 +19,5 @@ class WidgetPush(Base):
                                            autoincrement=False)
     account_id: Mapped[int] = mapped_column(Integer, index=True)
     ticket: Mapped[str] = mapped_column(String(2000))
-    #: What the widgets show since they last heard of a change (``widget_push.picture``); empty: not known.
+    #: What the widgets show since they last heard of a change (the mark of ``widget_push.picture``); empty: not known.
     shown: Mapped[str] = mapped_column(String(64), default="")

@@ -6,8 +6,8 @@ type), ``/app-connect`` (the page the app opens to sign in), ``/app-devices`` (l
 notification per device), ``/server/accounts/{id}/devices`` (the operator).
 
 App (``/api/app/1``, a device key in ``Authorization``): from the module ``hello``, ``pairing/{id}/key``,
-``pairing/code``, ``devices``, ``device``, ``push`` and ``push/kinds``; here ``me``, ``avatars/{id}`` and
-``lists/{id}/quiet``; the lists themselves are the browser's routes once more under ``/api/app/1``
+``pairing/code``, ``devices``, ``device``, ``push``, ``push/kinds`` and ``widgets/push``; here ``me``,
+``avatars/{id}`` and ``lists/{id}/quiet``; the lists themselves are the browser's routes once more under ``/api/app/1``
 (``routers/lists.py``, the account of the key in place of the session, ``deps.require_account``), and so is sharing them
 (``routers/sharing.py``, the module teilen under ``/api/app/1/sharing``).
 
@@ -44,12 +44,12 @@ APP = "/api/app/1"
 #: What nexbasket offers the app, the same in ``hello`` and ``me``: the lists with their entries, favourites and a
 #: list's own things (``lists``), the live stream of changes (``events``), a list kept quiet on the devices
 #: (``quiet``), sharing a list with other accounts (``shares``, module teilen); while a relay is named ``push`` and
-#: ``widget_push`` (``routers/widget_push.py``).
+#: ``widget_push`` (``services/widget_push.py``).
 FEATURES = ("lists", "events", "quiet", SHARES)
 
 
 def features() -> list[str]:
-    return [*FEATURES, *(["push", widget_push.FEATURE] if geraete.relay_url() else [])]
+    return [*FEATURES, *(["push"] if geraete.relay_url() else []), *widget_push.WIDGETS.features()]
 
 
 #: The check of a device key: the paired device and its account, or the module's refusal (``device_disconnected``,
@@ -101,6 +101,7 @@ router.include_router(api.browser_router(
 router.include_router(api.app_router(
     config=geraete.CONFIG, store=geraete.store, brake=BRAKE, on_paired=_on_paired, sender=client_ip,
     send=geraete.send, clock=geraete.clock, hello=hello,
+    widgets=widget_push.WIDGETS,
 ))
 
 app = APIRouter(prefix=APP, tags=["app"], include_in_schema=False)

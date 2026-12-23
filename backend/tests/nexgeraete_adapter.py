@@ -16,6 +16,7 @@ each form to the device routes): a row as the module writes it, without model, w
 from __future__ import annotations
 
 import secrets
+import time
 from datetime import timedelta
 from typing import Any
 
@@ -81,6 +82,8 @@ class Adapter(StandardAdapter):
         Hooks.offset = timedelta(0)
         if self._heard in Hooks.listeners:
             Hooks.listeners.remove(self._heard)
+        self.widgets().forget()
+        self.widgets().clock = time.monotonic
 
     def restart(self) -> None:
         """Nothing about devices is kept in memory but the brake; it starts anew."""
@@ -90,6 +93,7 @@ class Adapter(StandardAdapter):
             client.close()
         self.clients = {}
         BRAKE.forget()
+        self.widgets().forget()
 
     def config(self) -> Any:
         from app.services.geraete import CONFIG
@@ -243,6 +247,20 @@ class Adapter(StandardAdapter):
         from app.services import geraete
 
         return geraete.sweep()
+
+    def widgets(self) -> Any:
+        from app.services.widget_push import WIDGETS
+
+        return WIDGETS
+
+    def change_widgets(self, account: str = "owner") -> None:
+        """Another thing on the account's list, put on in the browser."""
+        client = self.client(account)
+        lists = client.get("/api/lists").json()
+        number = lists[0]["id"] if lists else client.post("/api/lists", json={"name": "Groceries"}).json()["id"]
+        self.changes = getattr(self, "changes", 0) + 1
+        body = {"label": f"Thing {self.changes}", "icon": "other", "cat": "other"}
+        assert client.post(f"/api/lists/{number}/entries", json=body).status_code == 200
 
     def paired_mails(self) -> list[tuple[Any, str]]:
         return list(self.paired)

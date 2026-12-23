@@ -44,7 +44,6 @@ from .routers import passkeys as passkeys_router
 from .routers import settings as settings_router
 from .routers import sharing as sharing_router
 from .routers import totp as totp_router
-from .routers import widget_push as widget_push_router
 from .security import HashingBusy, purge_sessions
 from .services import (
     announce,
@@ -183,7 +182,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         tasks.append(asyncio.create_task(_sweep_forever(stop)))
         tasks.append(asyncio.create_task(nudge.run_forever(stop)))
         tasks.append(asyncio.create_task(announce.run_forever(stop)))
-        tasks.append(asyncio.create_task(widget_push.run_forever(stop)))
+        tasks.append(asyncio.create_task(widget_push.WIDGETS.run_forever(stop)))
     logger.info("nexbasket %s started sqlite=%s", __version__, sqlite3.sqlite_version)
     with SessionLocal() as db:
         konten_setup.announce_setup(KontenStore(db))
@@ -263,7 +262,6 @@ app.include_router(lists_router.router, prefix="/api")
 app.include_router(lists_router.router, prefix=geraete_router.APP, include_in_schema=False)
 app.include_router(geraete_router.router)
 app.include_router(geraete_router.app)
-app.include_router(widget_push_router.app)
 # Sharing a list (the shared module teilen): for the page, and once more for a paired device.
 app.include_router(sharing_router.router)
 app.include_router(sharing_router.app, include_in_schema=False)

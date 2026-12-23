@@ -27,6 +27,7 @@ from sqlalchemy.orm import Session
 from ..config import get_settings
 from ..db import SessionLocal
 from ..models import OPERATOR, Account, AppCode, AppDevice, AppGoneSibling, AppPairing
+from ..models_widget import WidgetPush
 from ..security import account_out
 from ..vendor import nexgeraete
 from ..vendor.nexgeraete import (
@@ -40,6 +41,7 @@ from ..vendor.nexgeraete import (
     Pairing,
     PushKind,
     PushState,
+    WidgetTicket,
 )
 from . import settings_service, totp
 
@@ -256,6 +258,32 @@ class GeraeteStore:
         if row is not None:
             row.push_kinds = dict(kinds)
             self.db.flush()
+
+    # --- The tickets of the widgets (``WidgetStore``, ``services/widget_push.py``); they go with their device -------
+
+    def widget_tickets(self, account_id: Any) -> list[WidgetTicket]:
+        rows = self.db.execute(select(WidgetPush.device_id, WidgetPush.account_id, WidgetPush.ticket, WidgetPush.shown)
+                               .where(WidgetPush.account_id == int(account_id)))
+        return [WidgetTicket(*row) for row in rows]
+
+    def widget_accounts(self) -> list[Any]:
+        return list(self.db.scalars(select(WidgetPush.account_id).distinct()))
+
+    def put_widget_ticket(self, new: WidgetTicket) -> None:
+        self.drop_widget_ticket(new.device_id)
+        self.db.add(WidgetPush(device_id=int(new.device_id), account_id=int(new.account_id), ticket=new.ticket,
+                               shown=new.shown))
+        self.db.flush()
+
+    def drop_widget_ticket(self, device_id: Any, ticket: str | None = None) -> None:
+        only = [WidgetPush.device_id == int(device_id)]
+        if ticket is not None:
+            only.append(WidgetPush.ticket == ticket)
+        self.db.execute(delete(WidgetPush).where(*only))
+
+    def keep_widget_shown(self, device_id: Any, ticket: str, shown: str) -> None:
+        self.db.execute(update(WidgetPush).where(WidgetPush.device_id == int(device_id), WidgetPush.ticket == ticket)
+                        .values(shown=shown))
 
     # --- Accounts -----------------------------------------------------------------------------------------------
 
