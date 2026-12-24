@@ -8,6 +8,7 @@ import { CatalogPage } from './basket/CatalogPage'
 import { HomePage } from './basket/HomePage'
 import { ListPage } from './basket/ListPage'
 import { StatsPage } from './basket/StatsPage'
+import { McpConsentPage, McpRequestPage } from './pages/McpPages'
 import { FormerAboutAddress, SettingsPage } from './pages/SettingsPage'
 import { useAuth } from './state/auth'
 import { AppConnectRoute } from './pages/settings/DeviceParts'
@@ -48,6 +49,23 @@ export default function App() {
         element={
           <SignedIn>
             <AppConnectRoute />
+          </SignedIn>
+        }
+      />
+      {/* An AI tool asks to connect (OAuth), and one call that waits for a yes (module mcp): the same way. */}
+      <Route
+        path="oauth/authorize"
+        element={
+          <SignedIn>
+            <McpConsentPage />
+          </SignedIn>
+        }
+      />
+      <Route
+        path="mcp/requests/:id"
+        element={
+          <SignedIn>
+            <McpRequestPage />
           </SignedIn>
         }
       />

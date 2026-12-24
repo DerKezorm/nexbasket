@@ -48,6 +48,7 @@ from ..models import Invite as InviteRow
 from ..models_accounts import EmailChange as EmailChangeRow
 from ..models_accounts import FailedUnknown, FormerName, SetupClaim
 from ..models_accounts import Passkey as PasskeyRow
+from ..models_mcp import McpKey
 from ..security import (
     LOCK_MINUTES,
     MAX_FAILURES,
@@ -410,7 +411,7 @@ class KontenStore:
 
     def end_sessions(self, account_id: AccountId) -> None:
         """A new password: every browser session and every sign-in waiting for its code ends, and no browser counts
-        as known any more. Paired devices, API tokens and passkeys stay (they are listed as "still have access")."""
+        as known any more. Paired devices, keys and passkeys stay (they are listed as "still have access")."""
         from ..vendor.nexkonten import factor
         from . import totp
 
@@ -421,7 +422,8 @@ class KontenStore:
         self.renew_device_key(account_id)
 
     def list_access(self, account_id: AccountId) -> list[Access]:
-        """What a new password leaves: paired devices and API tokens (``device``, ``api_key``) and passkeys."""
+        """What a new password leaves: paired devices (``device``), API keys, MCP keys and connected programs
+        (``api_key``), and passkeys."""
         from . import geraete
 
         devices = self.db.scalars(
@@ -429,6 +431,12 @@ class KontenStore:
         )
         found = [Access(f"{DEVICE_UID}{row.id}", nexkonten.ACCESS_DEVICE, geraete.describe(row), row.last_seen_at)
                  for row in devices]
+        for table, start in ((ApiToken, "token-"), (McpKey, "mcp-")):
+            keys = self.db.scalars(
+                select(table).where(table.account_id == int(account_id), table.blocked_at.is_(None))
+                .order_by(table.created_at)
+            )
+            found += [Access(f"{start}{row.id}", nexkonten.ACCESS_API_KEY, row.name, row.last_used_at) for row in keys]
         found += [
             Access(key.uid, nexkonten.ACCESS_PASSKEY, key.name, key.last_used_at)
             for key in self.passkeys_of(account_id)
@@ -436,10 +444,14 @@ class KontenStore:
         return found
 
     def revoke_access(self, account_id: AccountId) -> int:
-        """ "Disconnect all": paired devices, API tokens and the passkeys go."""
+        """ "Disconnect all": paired devices, API keys, MCP keys with the connected programs, and the passkeys go."""
+        from .schluessel_store import SchluesselStore
+
         gone = int(self.db.execute(delete(AppDevice).where(AppDevice.account_id == int(account_id))).rowcount or 0)
         gone += int(self.db.execute(delete(AuthSession).where(AuthSession.account_id == int(account_id),
                                                               AuthSession.kind == KIND_DEVICE)).rowcount or 0)
+        gone += int(self.db.execute(delete(ApiToken).where(ApiToken.account_id == int(account_id))).rowcount or 0)
+        gone += SchluesselStore(self.db).end_mcp_keys_of(int(account_id))
         gone += self.remove_passkeys(account_id)
         return gone
 
@@ -1004,7 +1016,11 @@ class KontenStore:
         """After a block or a delete: no browser counts as known any more. The browser sessions, a sign-in waiting for
         its code and the paired devices stay as they are but count for nothing while the account is out
         (``security.account_out``; a device hears ``account_blocked`` from the module geraete, G14); unblocking and
-        bringing back end the sessions (``end_sessions``), the devices work again. nexbasket has no API or MCP keys."""
+        bringing back end the sessions (``end_sessions``), the devices work again. So do API keys and MCP keys made by
+        hand (E41), which open nothing meanwhile; programs that connected themselves end for good (E42)."""
+        from .schluessel_store import SchluesselStore
+
+        SchluesselStore(self.db).end_programs_of(int(account_id))
         self.renew_device_key(account_id)
         self.db.flush()
 

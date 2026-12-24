@@ -130,6 +130,9 @@ def client_ip(request: Request) -> str:
 SETUP_ONLY_PATHS = {
     "/api/auth/me", "/api/auth/logout", "/api/auth/totp/begin", "/api/auth/totp/setup", "/api/auth/totp/confirm",
     "/api/auth/passkeys", "/api/auth/passkeys/begin", "/api/auth/passkeys/finish",
+    # The rule of the module schluessel (E33): an account that owes its second factor still lists and makes its keys,
+    # told that they rest; they open nothing until the factor is there.
+    "/api/connections/keys",
 }
 
 
@@ -176,7 +179,8 @@ def require_account(request: Request) -> AccountRow:
             logs.set_actor(account.name)
             return account
         if token:
-            # A paired device's key opens only the app's routes; nexbasket has no API or MCP keys.
+            # A paired device's key opens only the app's routes, an API key only /api/v1 (``routers/v1.py``), an MCP
+            # key only /api/mcp: none of them opens the browser's routes.
             if token.startswith(DEVICE_KEY_PREFIX):
                 raise browser_only()
             raise error("sign_in_required", "Sign in first.", 401)

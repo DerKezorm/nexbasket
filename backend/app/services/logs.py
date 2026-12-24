@@ -26,8 +26,9 @@ from ..vendor import nexlog
 # The names of the module, as nexbasket's callers know them.
 from ..vendor.nexlog import *
 
-#: The prefixes of nexbasket's tokens (the frame's ``nxa_``, paired devices): what follows them never reaches the log.
-KEY_PREFIXES = ("nxa_", "trd_")
+#: The prefixes of nexbasket's tokens (the frame's ``nxa_``, paired devices, API keys, MCP keys with a program's refresh
+#: token and code): what follows them never reaches the log.
+KEY_PREFIXES = ("nxa_", "nbd_", "nbak_", "nbam_", "nbamr_", "nbamc_")
 #: Path segments followed by a secret of nexbasket's own: none yet.
 TOKEN_PATHS: tuple[str, ...] = ()
 

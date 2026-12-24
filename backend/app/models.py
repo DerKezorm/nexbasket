@@ -308,20 +308,21 @@ class PasswordReset(Base):
     origin: Mapped[str] = mapped_column(String(16), default="operator", server_default="operator")
 
 
-#: Token kinds: a paired device (with an iPhone app, later). nexbasket has no API keys and no MCP keys.
-TOKEN_DEVICE = "device"
+#: The one kind of token in ``api_tokens``: an API key. MCP keys stand in ``mcp_keys`` (``models_mcp.py``), paired
+#: devices in ``app_devices``.
+TOKEN_API = "api"
 
 
 class ApiToken(Base):
-    """A token a paired device signs in with (``Authorization: Bearer``). Only the SHA-256 is stored. Made by a later
-    feature that pairs devices; the frame checks them, and the tokens of a blocked or deleted account count for
-    nothing."""
+    """An API key (``nbak_``) a program brings to ``/api/v1`` (``Authorization: Bearer``), made under My account ›
+    Connections (the shared module schluessel, ``services/schluessel_store.py``). Only the SHA-256 is stored. The keys
+    of a blocked or deleted account open nothing."""
 
     __tablename__ = "api_tokens"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     account_id: Mapped[int] = mapped_column(ForeignKey("accounts.id", ondelete="CASCADE"), index=True)
-    kind: Mapped[str] = mapped_column(String(16), default=TOKEN_DEVICE)
+    kind: Mapped[str] = mapped_column(String(16), default=TOKEN_API)
     name: Mapped[str] = mapped_column(String(100))
     #: ``read`` or ``write``.
     level: Mapped[str] = mapped_column(String(8), default="write")
@@ -332,6 +333,8 @@ class ApiToken(Base):
     expires_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
     #: The operator blocked the token: it answers like none from then on.
     blocked_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+    #: The ids of the lists the key may see; None: all its account may open, later ones too.
+    lists: Mapped[Any] = mapped_column(JSON, nullable=True)
 
 
 class AppDevice(Base):

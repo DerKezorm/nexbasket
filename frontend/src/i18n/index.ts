@@ -29,7 +29,9 @@ import { ownLanguages, useLanguageOptions, type LanguageOption } from '../vendor
 import { CODE, languageForModules, SPRACHEN_TEXTS, withModules } from '../vendor/nexsprachen/sprachen'
 import { DEVICE_TEXTS } from '../vendor/nexgeraete/geraete'
 import { LOG_TEXTS } from '../vendor/nexlog/log'
+import { MCP_TEXTS } from '../vendor/nexmcp/mcp'
 import { POST_TEXTS } from '../vendor/nexpost/mailserver'
+import { KEY_TEXTS } from '../vendor/nexschluessel/schluessel'
 import { SICHERUNG_TEXTS } from '../vendor/nexsicherung/sicherung'
 import { NEXUI_TEXTS } from '../vendor/nexui/texts'
 import { SHARE_TEXTS } from '../vendor/nexteilen/teilen'
@@ -69,7 +71,9 @@ export function moduleTables(): Record<string, unknown> {
     ui: NEXUI_TEXTS.en,
     geraete: DEVICE_TEXTS.en,
     log: LOG_TEXTS.en,
+    mcp: MCP_TEXTS.en,
     post: POST_TEXTS.en,
+    schluessel: KEY_TEXTS.en,
     sicherung: SICHERUNG_TEXTS.en,
     sprachen: SPRACHEN_TEXTS.en,
     teilen: SHARE_TEXTS.en,

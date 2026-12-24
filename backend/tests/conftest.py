@@ -38,7 +38,8 @@ from app.main import app  # noqa: E402
 from app.models import MEMBER, OPERATOR, Account, Base, Setting  # noqa: E402
 from app.routers import health  # noqa: E402
 from app.security import SESSION_COOKIE, brake, hash_password, start_session  # noqa: E402
-from app.services import storage, totp, updates  # noqa: E402
+from app.services import apitokens, storage, totp, updates  # noqa: E402
+from app.vendor.nexmcp import brake as mcp_brake  # noqa: E402
 
 DATA_DIR = _DATA
 TAB = {"X-Nexbasket-Client": "tab-tests000"}
@@ -138,6 +139,8 @@ def clean_db(schema: None) -> Iterator[None]:
     updates.forget()
     health.forget()
     storage.forget_footprint()
+    apitokens.forget()
+    mcp_brake.BRAKE.forget()
     storage.forget_full_warning()
     yield
     app.dependency_overrides.clear()

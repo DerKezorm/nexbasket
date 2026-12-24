@@ -163,9 +163,10 @@ API_PREFIX = "/api/v1/"
 #: Prefixes of routes for programs: the API and the own app, which sign in with a token in ``Authorization`` and pick
 #: their token up without a cookie, so no other site can make a browser act there.
 API_PREFIXES = (API_PREFIX, "/api/app/1/")
-#: Routes programs call without a tab and, at first, without a token: none (nexbasket has no MCP and no OAuth for
-#: programs).
-PROGRAM_PATHS: frozenset[str] = frozenset()
+#: Routes programs call without a tab and, at first, without a token (the shared module mcp): the AI tools and their
+#: OAuth. They never take a session and refuse a request with an ``Origin`` themselves. The consent
+#: (``/api/oauth/authorize``) is the page's and names its tab.
+PROGRAM_PATHS = frozenset({"/api/mcp", "/api/oauth/register", "/api/oauth/token", "/api/oauth/revoke"})
 #: Largest body an ordinary request may carry.
 MAX_BODY = 16 * 1024 * 1024
 #: Where a larger body is expected, with its own limit checked while streaming. An upload's limit is the operator's

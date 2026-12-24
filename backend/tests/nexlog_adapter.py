@@ -149,7 +149,7 @@ class Adapter(StandardAdapter):
         made = os.urandom(9).hex()
         return [
             *(Secret(f"Token used {prefix}{made}", hidden=made, kept=[f"{prefix}…"])
-              for prefix in ("trd_", "nxa_")),
+              for prefix in ("nxa_", "nbd_", "nbak_", "nbam_", "nbamr_", "nbamc_")),
             Secret(f"GET /api/invite/{made}x -> 200", hidden=made, kept=["/api/invite/…"]),
             Secret(f"GET /s/{made}x -> 200", hidden=made, kept=["/s/…"]),
             Secret(f"GET /api/public/{made}x -> 200", hidden=made, kept=["/api/public/…"]),

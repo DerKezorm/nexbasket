@@ -142,8 +142,8 @@ class Adapter(StandardAdapter):
 
     def open_session(self, account_id: Any, kind: str = "browser") -> Any:
         """``browser`` a browser session, ``waiting`` a sign-in waiting for its code (``totp.start_pending``),
-        ``device`` a paired device (``app_devices``, the module geraete), ``program`` none (nexbasket has no API keys and no programs'
-        passwords, TRANS-1), ``known_browser`` the mark in the device cookie."""
+        ``device`` a paired device (``app_devices``, the module geraete), ``program`` an API key
+        (``api_tokens``, the module schluessel), ``known_browser`` the mark in the device cookie."""
         from app.db import SessionLocal
         from app.models import Account
         from app.security import server_key, start_session
@@ -159,7 +159,13 @@ class Adapter(StandardAdapter):
             if kind == "waiting":
                 return ("waiting", totp.start_pending(row.id))
             if kind == "program":
-                return None
+                from app.services import settings_service
+                from app.services.schluessel_store import CONFIG, SchluesselStore
+                from app.vendor import nexschluessel
+
+                settings_service.save(db, {"api_tokens_allowed": True})
+                made = nexschluessel.keys.make(SchluesselStore(db), CONFIG, row.id, name="Script")
+                return ("program", made.secret)
             if kind == "device":
                 return ("device", self.pair_device(row.id))
             if kind == "known_browser":
@@ -185,6 +191,12 @@ class Adapter(StandardAdapter):
                 return totp.get_pending(handle[1]) is not None
             if handle[0] == "device":
                 return self.device_kept(handle[1])
+            if handle[0] == "program":
+                from fastapi.testclient import TestClient
+
+                from app.main import app
+
+                return TestClient(app).get("/api/v1/me", headers={"Authorization": f"Bearer {handle[1]}"}).is_success
             if handle[0] == "known":
                 row = db.get(Account, handle[1])
                 return bool(row and row.device_key) and sessions.is_known(handle[2], server_key(), row.device_key)

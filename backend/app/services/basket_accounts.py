@@ -11,7 +11,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from ..models_basket import Announcement, BasketList, Entry, Favorite, ListItem, ListMember, Purchase, Removal
-from . import account_cleanup
+from . import account_cleanup, schluessel_store
 
 
 def _count(db: Session, account_id: int) -> account_cleanup.Counts:
@@ -32,6 +32,7 @@ def _purged(db: Session, account_id: int) -> None:
         db.execute(delete(Purchase).where(Purchase.list_id.in_(own)))
         db.execute(delete(Removal).where(Removal.list_id.in_(own)))
         db.execute(delete(Favorite).where(Favorite.list_id.in_(own)))
+        schluessel_store.forget_lists(db, own)
         db.execute(delete(BasketList).where(BasketList.id.in_(own)))
     db.execute(delete(Announcement).where(Announcement.by == account_id))
     db.execute(delete(ListMember).where(ListMember.account_id == account_id))

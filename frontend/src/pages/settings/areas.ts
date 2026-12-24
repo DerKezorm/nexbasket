@@ -2,9 +2,9 @@
  * The areas of the settings, each with its own address (`/settings/<slug>`, plan "Einstellungen", as nexnotes;
  * AC-3): "Mein Konto" for every account (Profile, Security, Appearance, Notifications, Connections), "Server" for the operator only (General,
  * Sign-in, Mail, Storage and backups, Accounts, Log), and "Über nexbasket" (`/settings/about`) for everyone, set apart
- * at the end. "Verbindungen" holds only the iPhone and iPad app (module geraete): under Mein Konto the paired devices,
- * under Server whether the app may sign in and pair; nexbasket has no API keys, no MCP and no other nex apps, so both
- * carry a line of their own (`own`) instead of the kit's, which names those. Titles and lines of the shared areas come from the ui kit
+ * at the end. "Verbindungen" holds under Mein Konto the paired devices, the API keys and the AI tools, under Server
+ * what may reach this server at all; nexbasket connects with no other nex app, so both carry a line of their own
+ * (`own`) instead of the kit's, which names those. Titles and lines of the shared areas come from the ui kit
  * (`areaText`); nexbasket's own keep theirs. `/settings` alone is the list on a phone and the profile beside it on a
  * wider page.
  */
@@ -32,9 +32,9 @@ export const AREAS: Area[] = [
   { slug: 'notifications', group: 'account', icon: 'Bell' },
   // "Artikel & Icons": what the recognition knows and what this server learned (before 22.12.2026 in the sidebar).
   { slug: 'catalog', group: 'account', icon: 'BookOpen', own: true },
-  { slug: 'connections', group: 'account', icon: 'Smartphone', own: true },
+  { slug: 'connections', group: 'account', icon: 'Plug', own: true },
   { slug: 'general', group: 'server', icon: 'SlidersHorizontal' },
-  { slug: 'server-connections', group: 'server', icon: 'Smartphone', own: true },
+  { slug: 'server-connections', group: 'server', icon: 'Plug', own: true },
   { slug: 'sign-in', group: 'server', icon: 'KeyRound' },
   { slug: 'mail', group: 'server', icon: 'Mail' },
   { slug: 'storage', group: 'server', icon: 'HardDrive' },

@@ -54,6 +54,15 @@ DEFAULTS: dict[str, Any] = {
     #: Both on from the start.
     "app_enabled": True,
     "app_pairing_allowed": True,
+    #: Programs may use ``/api/v1`` with an API key, and AI tools ``/api/mcp`` (the shared modules schluessel and mcp,
+    #: under Server › Connections). Both off until the operator opens them.
+    "api_tokens_allowed": False,
+    "mcp_enabled": False,
+    #: What the operator says about AI tools (module mcp; None: the module's own start): whether programs may connect
+    #: themselves, the highest level of a key, tools nobody may use.
+    "mcp_programs": None,
+    "mcp_max_level": None,
+    "mcp_blocked_tools": None,
 }
 
 

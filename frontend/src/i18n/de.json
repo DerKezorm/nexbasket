@@ -152,7 +152,12 @@
     "too_many_favorites": "Du hast schon zu viele Favoriten.",
     "bad_time": "Dieser Zeitpunkt passt nicht.",
     "item_exists": "Diesen Artikel hat die Liste schon.",
-    "too_many_items": "Diese Liste hat schon zu viele eigene Artikel."
+    "too_many_items": "Diese Liste hat schon zu viele eigene Artikel.",
+    "api_off": "Der Betreiber hat die API nicht eingeschaltet (Server › Verbindungen › Schnittstellen).",
+    "token_reads_only": "Dieser API-Schlüssel liest nur. Für Änderungen leg unter Mein Konto › Verbindungen › API-Schlüssel einen an, der schreibt.",
+    "origin_refused": "Die API ist für Programme, nicht für Webseiten.",
+    "slow_down": "Zu viele Anfragen mit diesem API-Schlüssel. Warte eine Minute.",
+    "entry_bought": "Das ist schon gekauft. Öffne den Eintrag wieder, bevor du ihn verschiebst."
   },
   "me": {
     "emailDeclined": "nexbasket fragt nicht mehr nach dieser Adresse.",
@@ -212,8 +217,8 @@
   "settings": {
     "saved": "Gespeichert.",
     "title": "Einstellungen",
-    "things": "Dateien",
-    "thingsDative": "Dateien",
+    "things": "Listen",
+    "thingsDative": "Listen",
     "backToLists": "Zurück zu den Listen",
     "areas": {
       "catalog": {
@@ -222,21 +227,12 @@
       },
       "connections": {
         "title": "Verbindungen",
-        "text": "Deine iPhones und iPads mit der nexbasket-App und was sie dir melden."
+        "text": "Deine iPhones und iPads mit der nexbasket-App, API-Schlüssel und KI-Werkzeuge, die mit deinen Listen arbeiten."
       },
       "server-connections": {
         "title": "Verbindungen",
-        "text": "Ob sich die iPhone- und iPad-App anmelden und neue Geräte verbinden dürfen."
+        "text": "Wie sich die iPhone- und iPad-App, Programme und KI-Werkzeuge mit nexbasket verbinden."
       }
-    },
-    "appSwitches": {
-      "title": "iPhone- und iPad-App",
-      "text": "Gilt für alle Konten dieses Servers.",
-      "app": "iPhone-App erlauben",
-      "appHint": "Ohne Haken kommt keine App mehr hinein; verbundene Geräte bleiben stehen und gehen wieder, sobald der Haken sitzt.",
-      "pairing": "Neue Geräte verbinden",
-      "pairingHint": "Ohne Haken bleiben die verbundenen Geräte, aber keins kommt dazu.",
-      "failed": "Das hat nicht geklappt. Versuche es noch einmal."
     },
     "notifications": {
       "noAddress": "Dein Konto hat noch keine Mail-Adresse. Trag sie unter Profil ein.",
@@ -529,5 +525,16 @@
     "back": "Zurück",
     "remove": "Löschen",
     "removeName": "{{name}} löschen"
+  },
+  "mcp": {
+    "areas": "Listen",
+    "tools": {
+      "list_lists": "Listen anzeigen",
+      "list_entries": "Einträge lesen",
+      "add_entry": "Eintrag hinzufügen",
+      "update_entry": "Eintrag ändern oder verschieben",
+      "check_entry": "Eintrag abhaken",
+      "remove_entry": "Eintrag entfernen"
+    }
   }
 }

@@ -152,7 +152,12 @@
     "too_many_favorites": "You already have too many favourites.",
     "bad_time": "That point in time does not work.",
     "item_exists": "This list has that item already.",
-    "too_many_items": "This list has too many items of its own."
+    "too_many_items": "This list has too many items of its own.",
+    "api_off": "The operator has not switched the API on (Server › Connections › Interfaces).",
+    "token_reads_only": "This API key only reads. For changes, create one that writes under My account › Connections › API keys.",
+    "origin_refused": "The API is for programs, not for web pages.",
+    "slow_down": "Too many requests with this API key. Wait a minute.",
+    "entry_bought": "This is bought already. Open the entry again before moving it."
   },
   "me": {
     "emailDeclined": "nexbasket no longer asks about this address.",
@@ -212,8 +217,8 @@
   "settings": {
     "saved": "Saved.",
     "title": "Settings",
-    "things": "files",
-    "thingsDative": "files",
+    "things": "lists",
+    "thingsDative": "lists",
     "backToLists": "Back to the lists",
     "areas": {
       "catalog": {
@@ -222,21 +227,12 @@
       },
       "connections": {
         "title": "Connections",
-        "text": "Your iPhones and iPads with the nexbasket app and what they tell you."
+        "text": "Your iPhones and iPads with the nexbasket app, API keys and AI tools that work with your lists."
       },
       "server-connections": {
         "title": "Connections",
-        "text": "Whether the iPhone and iPad app may sign in and new devices may be paired."
+        "text": "How the iPhone and iPad app, programs and AI tools connect with nexbasket."
       }
-    },
-    "appSwitches": {
-      "title": "iPhone and iPad app",
-      "text": "Applies to every account on this server.",
-      "app": "Allow the iPhone app",
-      "appHint": "Unticked, no app gets in; paired devices wait and work again once it is ticked.",
-      "pairing": "Pair new devices",
-      "pairingHint": "Unticked, the paired devices stay, but no new one joins.",
-      "failed": "That did not work. Try again."
     },
     "notifications": {
       "noAddress": "Your account has no mail address yet. Add it under Profile.",
@@ -529,5 +525,16 @@
     "back": "Back",
     "remove": "Delete",
     "removeName": "Delete {{name}}"
+  },
+  "mcp": {
+    "areas": "Lists",
+    "tools": {
+      "list_lists": "List the lists",
+      "list_entries": "Read entries",
+      "add_entry": "Add an entry",
+      "update_entry": "Change or move an entry",
+      "check_entry": "Tick off an entry",
+      "remove_entry": "Remove an entry"
+    }
   }
 }

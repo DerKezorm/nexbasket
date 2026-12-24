@@ -1,19 +1,17 @@
 /**
  * The iPhone and iPad app (the shared module geraete): the card "Geräte" under My account › Connections (place 1) with
- * what each device hears below it, the operator's switches under Server ›
- * Connections (G30), and the page `/app-connect` the app opens in the system's sign-in sheet. The operator's part for
- * one account stands in the dialog "Verwalten" of Server › Accounts (`AccountsTab.tsx`).
+ * what each device hears below it, and the page `/app-connect` the app opens in the system's sign-in sheet. The operator's part for
+ * one account stands in the dialog "Verwalten" of Server › Accounts (`AccountsTab.tsx`); its switches (G30) stand in
+ * the card "Schnittstellen" under Server › Connections (module schluessel, `SettingsAreas.tsx`).
  */
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 
-import { settingsApi, type ServerSettings } from '../../api/client'
 import { Logo } from '../../components/Logo'
 import { ThemeSwitcher } from '../../components/ThemeSwitcher'
 import { useAuth } from '../../state/auth'
 import { AppConnectPage, asListing, DevicePushCard, DevicesCard } from '../../vendor/nexgeraete'
-import { Card, CheckboxRow, Notice } from '../../vendor/nexui'
 import { DEVICES_BASE, SERVER_CONNECTIONS, deviceRequest } from './deviceRequest'
 
 /** How often the page looks whether a device came, while there is none (the pairing happens on the phone). */
@@ -60,46 +58,6 @@ export function ConnectionDevices() {
       />
       {hasDevices && <DevicePushCard request={deviceRequest} base={DEVICES_BASE} app="nexbasket" language={i18n.language} />}
     </>
-  )
-}
-
-type Switch = 'app_enabled' | 'app_pairing_allowed'
-
-/** Server › Connections: whether the app may sign in at all, and whether new devices may be paired (both on from
- * the start; the module reads them, G30). Saved at once, as every switch of the settings. */
-export function AppSwitchesCard() {
-  const { t } = useTranslation()
-  const [values, setValues] = useState<ServerSettings | null>(null)
-  const [failed, setFailed] = useState(false)
-  useEffect(() => {
-    settingsApi.read().then(setValues, () => setFailed(true))
-  }, [])
-  const change = (name: Switch, on: boolean) => {
-    setFailed(false)
-    settingsApi.save({ [name]: on }).then(setValues, () => setFailed(true))
-  }
-  return (
-    <Card icon="Smartphone" title={t('settings.appSwitches.title')} subtitle={t('settings.appSwitches.text')} testId="app-switches">
-      <div className="flex flex-col gap-2">
-        <CheckboxRow
-          label={t('settings.appSwitches.app')}
-          hint={t('settings.appSwitches.appHint')}
-          checked={values?.app_enabled ?? true}
-          disabled={!values}
-          onChange={(on) => change('app_enabled', on)}
-          testId="switch-app"
-        />
-        <CheckboxRow
-          label={t('settings.appSwitches.pairing')}
-          hint={t('settings.appSwitches.pairingHint')}
-          checked={values?.app_pairing_allowed ?? true}
-          disabled={!values || values.app_enabled === false}
-          onChange={(on) => change('app_pairing_allowed', on)}
-          testId="switch-pairing"
-        />
-        {failed && <Notice tone="danger">{t('settings.appSwitches.failed')}</Notice>}
-      </div>
-    </Card>
   )
 }
 

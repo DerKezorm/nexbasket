@@ -1,78 +1,76 @@
-"""Tokens of paired devices (with an iPhone app, later; nexbasket has no API keys and no MCP keys).
+"""API keys: programs such as n8n, Home Assistant or a script use nexbasket over ``/api/v1`` (``routers/v1.py``).
 
-A token acts as its account and never sees more. The token itself is shown once; only its SHA-256 is stored, with its
-first characters to tell tokens apart. It travels in ``Authorization: Bearer``, never in an address, and never reaches
-the log. A blocked or deleted account's tokens count for nothing at once; a token the operator blocked
-(``blocked_at``) opens nothing.
+The keys are the shared module's (``vendor/nexschluessel``): made, listed and revoked under My account › Connections
+(``routers/connections.py``), kept in ``api_tokens`` (``services/schluessel_store.py``), closed until the operator
+opens them (``api_tokens_allowed``). A key acts as its account and never sees more; the operator's key has no more than
+any other. This is what stands between a request and a route: the check of the key, and a brake per minute.
+
+The key itself is shown once; only its SHA-256 is stored, with its first characters to tell keys apart. It travels in
+``Authorization: Bearer``, never in an address, and never reaches the log.
 """
 
 from __future__ import annotations
 
-import hashlib
-import logging
-import secrets
-from datetime import timedelta
+import threading
+import time
+from collections import defaultdict, deque
+from dataclasses import dataclass
+from datetime import datetime
 
-from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from ..models import TOKEN_DEVICE, Account, ApiToken, utcnow
-from ..security import account_out
+from ..models import Account
+from ..vendor import nexschluessel
+from . import program_lists
+from .schluessel_store import CONFIG, SchluesselStore
 
-logger = logging.getLogger("nexbasket.api")
-
-KINDS = (TOKEN_DEVICE,)
-LEVELS = ("read", "write")
-PREFIXES = {TOKEN_DEVICE: "trd_"}
-#: ``last_used_at`` is written at most this often.
-USED_EVERY = timedelta(minutes=1)
+#: Requests one key may make per minute.
+PER_MINUTE = 600
 
 
-def digest(token: str) -> str:
-    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+@dataclass(frozen=True)
+class Caller:
+    """Who calls ``/api/v1``: the account with the lists its key was given, and the key's level."""
+
+    reach: program_lists.Reach
+    key_id: int
+    level: str
+    #: When the key runs out (None: never).
+    expires_at: datetime | None
+
+    @property
+    def writes(self) -> bool:
+        return self.level == "write"
 
 
-def make(db: Session, account: Account, name: str, *, kind: str = TOKEN_DEVICE, level: str = "write",
-         days: int | None = None) -> tuple[ApiToken, str]:
-    """A new token; the token itself is returned once and never stored."""
-    if kind not in KINDS or level not in LEVELS:
-        raise ValueError("unknown kind or level")
-    token = PREFIXES[kind] + secrets.token_urlsafe(32)
-    row = ApiToken(
-        account_id=account.id, kind=kind, name=name.strip()[:100] or kind, level=level, token_hash=digest(token),
-        prefix=token[: len(PREFIXES[kind]) + 4],
-        expires_at=utcnow() + timedelta(days=days) if days else None,
-    )
-    db.add(row)
-    db.commit()
-    # The token's number only: never a piece of the secret.
-    logger.info("Token made account=%s kind=%s token_id=%s", account.name, kind, row.id)
-    return row, token
+def authenticate(db: Session, token: str | None) -> Caller:
+    """The caller behind a key. ``KeyRefused`` for anything else: the API is off, no such key, run out, blocked, its
+    account out or owing its second factor."""
+    found = nexschluessel.authenticate(SchluesselStore(db), CONFIG, token, ("api",))
+    account = db.get(Account, int(found.key.account_id))
+    assert account is not None
+    db.expunge(account)
+    return Caller(reach=program_lists.reach(account, found.key.areas), key_id=int(found.key.id),
+                  level=found.key.right, expires_at=found.key.expires_at)
 
 
-def authenticate(db: Session, token: str | None, kinds: tuple[str, ...] = KINDS) -> tuple[Account, ApiToken] | None:
-    """The account and the token behind a bearer token, or None: unknown, of another kind than ``kinds``, run out,
-    blocked by the operator, or its account blocked or deleted. Each route names the kinds it takes."""
-    if not token or len(token) > 200:
-        return None
-    row = db.scalar(select(ApiToken).where(ApiToken.token_hash == digest(token)))
-    if row is None or row.kind not in kinds or row.blocked_at is not None:
-        return None
-    now = utcnow()
-    if row.expires_at is not None and row.expires_at <= now:
-        return None
-    account = db.get(Account, row.account_id)
-    if account is None or account_out(account):
-        return None
-    if row.last_used_at is None or now - row.last_used_at > USED_EVERY:
-        row.last_used_at = now
-        db.commit()
-    return account, row
+_calls_lock = threading.Lock()
+_calls: dict[int, deque[float]] = defaultdict(deque)
 
 
-def revoke_all(db: Session, account_id: int) -> int:
-    """Every token of the account goes (a block or a delete). Its paired devices are told why when they call next
-    (``account_blocked``)."""
-    result = db.execute(delete(ApiToken).where(ApiToken.account_id == account_id))
-    db.commit()
-    return int(getattr(result, "rowcount", 0) or 0)
+def brake(key_id: int, now: float | None = None) -> bool:
+    """True while the key stays under ``PER_MINUTE`` requests in the last minute; counts this one."""
+    now = time.monotonic() if now is None else now
+    with _calls_lock:
+        seen = _calls[key_id]
+        while seen and now - seen[0] > 60:
+            seen.popleft()
+        if len(seen) >= PER_MINUTE:
+            return False
+        seen.append(now)
+        return True
+
+
+def forget() -> None:
+    with _calls_lock:
+        _calls.clear()

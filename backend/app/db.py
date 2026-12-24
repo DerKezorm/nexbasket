@@ -20,6 +20,7 @@ from sqlalchemy.pool import NullPool
 from . import (  # noqa: F401  (their tables belong to the schema of every start)
     models_accounts,
     models_basket,
+    models_mcp,
     models_widget,
 )
 from .config import get_settings

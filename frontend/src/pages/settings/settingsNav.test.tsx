@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * The settings in areas (plan "Einstellungen", the frame of the ui kit): "Mein Konto" with Profile,
- * Security, Appearance, Notifications and Connections (the iPhone app), "Server" with General, Sign-in, Mail, Storage and backups, Accounts and Log, and "Über
+ * Security, Appearance, Notifications and Connections, "Server" with General, Sign-in, Mail, Storage and backups, Accounts and Log, and "Über
  * nexbasket" set apart. Each area at its own address, a member sent
  * from a server area to the profile, every card in its area.
  */
@@ -15,7 +15,7 @@ import { areaText, NEXUI_TEXTS } from '../../vendor/nexui'
 import { resolveArea } from './areas'
 
 const KIT = NEXUI_TEXTS.en
-const title = (slug: string) => areaText(KIT, slug, { app: 'nexbasket', things: 'files', thingsDative: 'files' })!.title
+const title = (slug: string) => areaText(KIT, slug, { app: 'nexbasket', things: 'lists', thingsDative: 'lists' })!.title
 
 let role: 'member' | 'operator' = 'operator'
 let canAdd = true
@@ -39,6 +39,11 @@ function answer(path: string): unknown {
     '/api/oidc/authentik/address': { public_url: '', seen: 'http://localhost:3000', forwarded_proto: '', forwarded_host: '', proxy_ignored: false, callback_path: '/api/oidc/authentik/callback', redirect_uri: '', registered_redirect_uri: '', stale: false },
     '/api/server/storage': { app: 'nexbasket', used: 1000, parts: [], complete: true, total: 1e12, disk_used: 1e11, free: 9e11, nearly_full: false, where: {}, network: [] },
     '/api/server/storage/backups': { schedule: { every: 'daily', time: '03:00', keep: 7 }, zone: 'UTC', last: null, count: 0, kept: 0, failure: null, running: false, restore_failure: null, restored: null, restore: 'restart', download_password: false, backups: [] },
+    '/api/connections/keys': { app: 'nexbasket', api: true, mcp: true, programs: true, api_path: '/api/v1', mcp_path: '/api/mcp', keys_wait: false, warn_days: 7, kinds: [], keys: [], address: 'http://localhost:3000' },
+    '/api/app-devices': { devices: [], has_app: true },
+    '/api/connections/mcp/admin': { programs: false, levels: ['read', 'write'], max_level: 'write', blocked_tools: [], tools: [] },
+    '/api/connections/admin/keys': { keys: [], warn_days: 7 },
+    '/api/connections/interfaces': { api: false, mcp: false, app: true, pairing: true },
     '/api/about': { version: '0.1.0', license: 'AGPL-3.0', repo_url: 'https://example.com/nexbasket', releases_url: 'https://example.com/nexbasket/releases', project_url: '' },
     '/api/about/updates': { update_check: true, checked: false, latest: null, newer: false, checked_at: null, release_url: null, hidden: false },
     '/api/logs/level': { mode: 'normal', until: null, fixed_by_env: false, variable: 'NEXBASKET_LOG_LEVEL', modes: ['quiet', 'normal', 'detailed', 'trace'], durations: [30, 60, 120, 480] },
@@ -134,7 +139,6 @@ describe('the navigation of the settings', () => {
     await open('/settings/sign-in')
     expect(links()).toEqual([...ACCOUNT, ...SERVER, 'about'].map((slug) => `/settings/${slug}`))
     expect(current()).toEqual(['settings-nav-sign-in'])
-    // "Verbindungen" holds the iPhone and iPad app (module geraete).
     expect($('settings-nav-connections')).not.toBeNull()
     expect($('settings-nav-server-connections')).not.toBeNull()
   })
@@ -159,7 +163,9 @@ describe('every card in its area', () => {
     ['sign-in', ['sign-in-ready', 'sign-in', 'sign-in-providers', 'sign-in-authentik']],
     ['mail', ['mail']],
     ['storage', ['storage', 'backups']],
-    ['accounts', ['accounts', 'accounts-what-you-see']],
+    ['connections', ['devices', 'api-keys', 'ai-tools']],
+    ['server-connections', ['interfaces']],
+    ['accounts', ['accounts', 'accounts-what-you-see', 'all-api-keys']],
     ['log', ['log']],
     ['about', ['about', 'about-updates', 'about-built-with']],
   ])('%s shows its cards and no others', async (slug, ids) => {
@@ -193,7 +199,7 @@ describe('every card in its area', () => {
   it('the heading and line of a shared area are the kit\'s', async () => {
     await open('/settings/storage')
     expect(heading()).toBe(title('storage'))
-    expect($('settings-area-storage')!.textContent).toContain(areaText(KIT, 'storage', { app: 'nexbasket', things: 'files', thingsDative: 'files' })!.text)
+    expect($('settings-area-storage')!.textContent).toContain(areaText(KIT, 'storage', { app: 'nexbasket', things: 'lists', thingsDative: 'lists' })!.text)
   })
 
   it('the line of Server › Allgemein names only nexbasket\'s cards there, in their order (ui 1.1.3, U-3)', async () => {

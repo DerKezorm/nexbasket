@@ -3,6 +3,8 @@
 Who may do what: the owner everything; a member with ``edit`` adds, changes, ticks off and removes entries; a member
 with ``view`` only looks. Only the owner renames, deletes and shares a list; a member can leave it (sharing and leaving:
 ``routers/sharing.py``). A list somebody may not open answers like one that does not exist.
+
+Programs with a key come through the same functions (``services/program_lists.py``), without a ``request``.
 """
 
 from __future__ import annotations
@@ -38,7 +40,7 @@ from ..models_basket import (
     Purchase,
     Removal,
 )
-from ..services import announce, basket_accounts, live
+from ..services import announce, basket_accounts, live, schluessel_store
 
 basket_accounts.register()
 
@@ -187,7 +189,7 @@ def _role(db: Session, row: BasketList, account_id: int) -> str | None:
     return member.role if member else None
 
 
-def _open_list(db: Session, list_id: int, account_id: int, need: str = "view") -> tuple[BasketList, str]:
+def open_list(db: Session, list_id: int, account_id: int, need: str = "view") -> tuple[BasketList, str]:
     row = db.get(BasketList, list_id)
     role = _role(db, row, account_id) if row is not None else None
     if row is None or role is None:
@@ -244,7 +246,7 @@ def _seen_at(db: Session, row: BasketList, account_id: int) -> Any:
     )
 
 
-def _members(db: Session, row: BasketList) -> list[dict[str, Any]]:
+def members(db: Session, row: BasketList) -> list[dict[str, Any]]:
     owner = _person(db.get(AccountRow, row.owner_id))
     people = [{**owner, "role": "owner"}] if owner else []
     for member, account in db.execute(
@@ -259,7 +261,7 @@ def _members(db: Session, row: BasketList) -> list[dict[str, Any]]:
     return people
 
 
-def _summary(db: Session, row: BasketList, account_id: int) -> dict[str, Any]:
+def summary(db: Session, row: BasketList, account_id: int) -> dict[str, Any]:
     open_count = db.scalar(select(func.count()).where(Entry.list_id == row.id, Entry.done_at.is_(None))) or 0
     seen = _seen_at(db, row, account_id)
     new_query = select(func.count()).where(
@@ -282,7 +284,7 @@ def _summary(db: Session, row: BasketList, account_id: int) -> dict[str, Any]:
         "open": open_count,
         "new": db.scalar(new_query) or 0,
         "preview": preview,
-        "members": _members(db, row),
+        "members": members(db, row),
         "created_at": row.created_at.isoformat(),
     }
 
@@ -304,8 +306,8 @@ def _item_out(thing: ListItem) -> dict[str, Any]:
     return {"id": thing.id, "name": thing.name, "icon": thing.icon, "cat": thing.cat}
 
 
-def _accessible(account_id: int) -> Any:
-    """The ids of the lists an account may open, as a subquery."""
+def accessible(account_id: int) -> Any:
+    """The ids of the lists an account may open, own and shared, as a subquery."""
     member_of = select(ListMember.list_id).where(ListMember.account_id == account_id)
     return select(BasketList.id).where(or_(BasketList.owner_id == account_id, BasketList.id.in_(member_of)))
 
@@ -332,7 +334,7 @@ def lists(account: Account, db: DbSession) -> list[dict[str, Any]]:
         select(BasketList).where(or_(BasketList.owner_id == account.id, BasketList.id.in_(member_of)))
         .order_by(BasketList.created_at)
     )
-    return [_summary(db, row, account.id) for row in rows]
+    return [summary(db, row, account.id) for row in rows]
 
 
 @router.post("/lists", summary="A new list", status_code=201)
@@ -345,12 +347,12 @@ def create_list(body: ListIn, request: Request, account: Account, db: DbSession)
     db.add(row)
     db.commit()
     _tell(db, row, "list", account.id, request)
-    return _summary(db, row, account.id)
+    return summary(db, row, account.id)
 
 
 @router.patch("/lists/{list_id}", summary="Rename a list or give it another symbol and colour")
 def patch_list(list_id: int, body: ListPatch, request: Request, account: Account, db: DbSession) -> dict[str, Any]:
-    row, _ = _open_list(db, list_id, account.id, "owner")
+    row, _ = open_list(db, list_id, account.id, "owner")
     if body.name is not None:
         row.name = body.name.strip() or row.name
     if body.icon is not None:
@@ -359,15 +361,17 @@ def patch_list(list_id: int, body: ListPatch, request: Request, account: Account
         row.color = body.color
     db.commit()
     _tell(db, row, "list", account.id, request)
-    return _summary(db, row, account.id)
+    return summary(db, row, account.id)
 
 
 @router.delete("/lists/{list_id}", summary="Delete a list for everybody", status_code=204)
 def delete_list(list_id: int, request: Request, account: Account, db: DbSession) -> Response:
-    row, _ = _open_list(db, list_id, account.id, "owner")
+    row, _ = open_list(db, list_id, account.id, "owner")
     audience = _audience(db, row)
     for table in (Announcement, Entry, ListMember, ListItem, Purchase, Removal, Favorite):
         db.execute(delete(table).where(table.list_id == row.id))
+    # No key keeps the number: the next list would get it.
+    schluessel_store.forget_lists(db, [row.id])
     db.delete(row)
     db.commit()
     live.publish(audience, list_id, "gone", account.id, request.headers.get("x-nexbasket-client", "")[:64],
@@ -377,7 +381,7 @@ def delete_list(list_id: int, request: Request, account: Account, db: DbSession)
 
 @router.get("/lists/{list_id}", summary="A list with its entries, recently bought and often bought")
 def get_list(list_id: int, account: Account, db: DbSession) -> dict[str, Any]:
-    row, _ = _open_list(db, list_id, account.id)
+    row, _ = open_list(db, list_id, account.id)
     open_entries = db.scalars(
         select(Entry).where(Entry.list_id == row.id, Entry.done_at.is_(None)).order_by(Entry.added_at)
     )
@@ -421,7 +425,7 @@ def get_list(list_id: int, account: Account, db: DbSession) -> dict[str, Any]:
             often.append({**_entry_out(sample), "count": n})
     seen = _seen_at(db, row, account.id)
     return {
-        **_summary(db, row, account.id),
+        **summary(db, row, account.id),
         "seen_at": seen.isoformat() if seen else None,
         "entries": [_entry_out(entry) for entry in open_entries],
         "recent": recent_out,
@@ -438,7 +442,7 @@ def get_list(list_id: int, account: Account, db: DbSession) -> dict[str, Any]:
 
 @router.post("/lists/{list_id}/seen", summary="This account looked at the list now", status_code=204)
 def seen_list(list_id: int, account: Account, db: DbSession) -> Response:
-    row, role = _open_list(db, list_id, account.id)
+    row, role = open_list(db, list_id, account.id)
     now = utcnow()
     if role == "owner":
         row.owner_seen_at = now
@@ -455,7 +459,7 @@ def seen_list(list_id: int, account: Account, db: DbSession) -> Response:
 
 @router.post("/lists/{list_id}/entries", summary="Put something on the list; the same thing again counts up")
 def add_entry(list_id: int, body: EntryIn, request: Request, account: Account, db: DbSession) -> dict[str, Any]:
-    row, _ = _open_list(db, list_id, account.id, "edit")
+    row, _ = open_list(db, list_id, account.id, "edit")
     if body.id:
         known = db.get(Entry, body.id)
         if known is not None:
@@ -507,7 +511,7 @@ def _entry(db: Session, entry_id: str, account_id: int, need: str = "edit") -> t
     entry = db.get(Entry, entry_id)
     if entry is None:
         raise error("not_found", "Not found.", 404)
-    row, _ = _open_list(db, entry.list_id, account_id, need)
+    row, _ = open_list(db, entry.list_id, account_id, need)
     return entry, row
 
 
@@ -582,7 +586,7 @@ class EntryMove(BaseModel):
 def move_entry(entry_id: str, body: EntryMove, request: Request, account: Account,
                db: DbSession) -> dict[str, Any]:
     entry, row = _entry(db, entry_id, account.id)
-    target, _ = _open_list(db, body.list_id, account.id, "edit")
+    target, _ = open_list(db, body.list_id, account.id, "edit")
     if target.id == row.id or entry.done_at is not None:
         return _entry_out(entry)
     same = [one for one in db.scalars(select(Entry).where(Entry.list_id == target.id, Entry.done_at.is_(None)))
@@ -615,7 +619,7 @@ def move_entry(entry_id: str, body: EntryMove, request: Request, account: Accoun
 
 @router.post("/lists/{list_id}/done", summary="Clear the bought ones from 'recently bought'", status_code=204)
 def clear_recent(list_id: int, request: Request, account: Account, db: DbSession) -> Response:
-    row, _ = _open_list(db, list_id, account.id, "edit")
+    row, _ = open_list(db, list_id, account.id, "edit")
     db.execute(delete(Entry).where(Entry.list_id == row.id, Entry.done_at.is_not(None)))
     db.commit()
     _tell(db, row, "entry", account.id, request)
@@ -670,7 +674,7 @@ def _taken(db: Session, list_id: int, name: str, but: int | None = None) -> bool
 
 @router.post("/lists/{list_id}/items", summary="A thing of this list's own", status_code=201)
 def add_item(list_id: int, body: ListItemIn, request: Request, account: Account, db: DbSession) -> dict[str, Any]:
-    row, _ = _open_list(db, list_id, account.id, "edit")
+    row, _ = open_list(db, list_id, account.id, "edit")
     name = " ".join(body.name.split())
     if _taken(db, row.id, name):
         raise error("item_exists", "This list has this thing already.", 409)
@@ -687,7 +691,7 @@ def _thing(db: Session, item_id: int, account_id: int) -> tuple[ListItem, Basket
     thing = db.get(ListItem, item_id)
     if thing is None:
         raise error("not_found", "Not found.", 404)
-    row, _ = _open_list(db, thing.list_id, account_id, "edit")
+    row, _ = open_list(db, thing.list_id, account_id, "edit")
     return thing, row
 
 
@@ -804,14 +808,14 @@ def stats(list_id: int, account: Account, db: DbSession, start: str | None = Non
           end: str | None = None) -> dict[str, Any]:
     """``start`` and ``end`` are points in time with their offset (the reader's year begins at its own midnight);
     without them, everything. The interface counts months, weekdays and the year in the reader's time zone."""
-    row, _ = _open_list(db, list_id, account.id)
+    row, _ = open_list(db, list_id, account.id)
     return _stats(db, [row.id], _parse_time(start, "start"), _parse_time(end, "end"))
 
 
 @router.get("/stats", summary="The same over every list this account sees")
 def all_stats(account: Account, db: DbSession, start: str | None = None, end: str | None = None) -> dict[str, Any]:
     since, until = _parse_time(start, "start"), _parse_time(end, "end")
-    ids = list(db.scalars(_accessible(account.id)))
+    ids = list(db.scalars(accessible(account.id)))
     return _stats(db, ids, since, until)
 
 
@@ -829,7 +833,7 @@ def favorites(account: Account, db: DbSession) -> list[dict[str, Any]]:
     rows = db.scalars(
         select(Favorite)
         .where(Favorite.account_id == account.id,
-               or_(Favorite.list_id.is_(None), Favorite.list_id.in_(_accessible(account.id))))
+               or_(Favorite.list_id.is_(None), Favorite.list_id.in_(accessible(account.id))))
         .order_by(Favorite.at, Favorite.id)
     )
     return [_favorite_out(row) for row in rows]
@@ -839,7 +843,7 @@ def favorites(account: Account, db: DbSession) -> list[dict[str, Any]]:
 def add_favorite(body: FavoriteIn, account: Account, db: DbSession) -> dict[str, Any]:
     label = body.label.strip()
     if body.list_id is not None:
-        _open_list(db, body.list_id, account.id)
+        open_list(db, body.list_id, account.id)
     found = db.scalar(
         select(Favorite).where(
             Favorite.account_id == account.id,

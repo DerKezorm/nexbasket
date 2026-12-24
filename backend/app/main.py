@@ -25,12 +25,15 @@ from .middleware import ForwardedProtoMiddleware, GuardMiddleware, RequestContex
 from .routers import (
     about,
     auth,
+    connections,
     health,
     invites,
+    mcp,
     oidc,
     server_mail,
     server_signin,
     space,
+    v1,
     whats_new,
 )
 from .routers import accounts as accounts_router
@@ -77,6 +80,7 @@ nexwasneu.configure(nexwasneu.AppConfig(app_name="nexbasket", version=lambda: __
 ROUTERS = [
     health, about, locales_router, logs_router, auth, totp_router, passkeys_router, oidc, accounts_router, invites,
     settings_router, server_signin, server_mail, whats_new, backups_router, avatars_router, space,
+    connections, mcp, v1,
 ]
 
 
