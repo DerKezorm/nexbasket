@@ -1,4 +1,28 @@
 {
+  "0.3.0": {
+    "lead": "Programme und KI-Werkzeuge können jetzt mit deinen Einkaufslisten arbeiten, auf Wunsch nur lesend. Beides ist aus, bis der Betreiber es einschaltet.",
+    "sections": [
+      {
+        "title": "KI-Werkzeuge (MCP)",
+        "where": "Mein Konto › Verbindungen › KI-Werkzeuge (MCP)",
+        "body": "Ein KI-Programm sieht deine Listen mit der Zahl der offenen Einträge, setzt etwas darauf („2l Hafermilch @Lidl“), hakt ab, ändert und entfernt. Es verbindet sich mit deiner Zustimmung im Browser oder bekommt einen MCP-Schlüssel. Du entscheidest, ob es nur liest oder auch schreibt, welche Listen es sieht und welche Werkzeuge vorher fragen."
+      },
+      {
+        "title": "API-Schlüssel",
+        "where": "Mein Konto › Verbindungen › API-Schlüssel",
+        "body": "Home Assistant, n8n oder ein Skript lesen deine Listen und ändern Einträge. Ein Schlüssel kann nie mehr als dein Konto; auf einer Liste, die du nur ansehen darfst, sieht auch er nur zu."
+      },
+      {
+        "title": "Schalter für den Betreiber",
+        "where": "Server › Verbindungen › Schnittstellen",
+        "body": "API und MCP-Zugang werden hier eingeschaltet. Die Schalter der App für iPhone und iPad stehen jetzt in derselben Karte und gelten weiter wie bisher."
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "Der Betreiber sieht unter Server › Konten die API-Schlüssel aller Konten und kann sie sperren."
+    ]
+  },
   "0.2.0": {
     "lead": "Setzt jemand viel auf eine geteilte Liste, kommt auf dem iPhone und iPad jetzt eine Mitteilung statt vieler, und die Widgets bleiben aktuell, ohne dass du die App öffnest.",
     "sections": [

@@ -1,4 +1,28 @@
 {
+  "0.3.0": {
+    "lead": "Programs and AI tools can now work with your shopping lists, only reading if you like. Both are off until the operator switches them on.",
+    "sections": [
+      {
+        "title": "AI tools (MCP)",
+        "where": "My account › Connections › AI tools (MCP)",
+        "body": "An AI program sees your lists with the number of open entries, puts something on them (“2l oat milk @Lidl”), ticks off, changes and removes. It connects with your consent in the browser or gets an MCP key. You decide whether it only reads or also writes, which lists it sees and which tools ask first."
+      },
+      {
+        "title": "API keys",
+        "where": "My account › Connections › API keys",
+        "body": "Home Assistant, n8n or a script read your lists and change entries. A key can never do more than your account; on a list you may only look at, it only looks too."
+      },
+      {
+        "title": "Switches for the operator",
+        "where": "Server › Connections › Interfaces",
+        "body": "The API and the MCP access are switched on here. The switches of the app for iPhone and iPad now stand in the same card and apply as before."
+      }
+    ],
+    "smallTitle": "Also",
+    "small": [
+      "Under Server › Accounts the operator sees the API keys of all accounts and can block them."
+    ]
+  },
   "0.2.0": {
     "lead": "When somebody puts a lot on a shared list, your iPhone and iPad now get one notification instead of many, and the widgets stay up to date without opening the app.",
     "sections": [
