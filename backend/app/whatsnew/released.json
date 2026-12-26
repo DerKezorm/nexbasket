@@ -6,5 +6,9 @@
   "0.3.0": {
     "de": "sha256-wMoUnj/S8aTpD39qp5Q0R5NpLgXzsSMfqNVzc+dSYlU=",
     "en": "sha256-OYqeQvxHwzkN3+E0amP7ZKYjN1NWug4axYrHcTZVinA="
+  },
+  "0.4.0": {
+    "de": "sha256-P8C7rFJyvaElwjUEPnbC2eF0k1ZiMBLp/20u88Y7+hU=",
+    "en": "sha256-mzkld5I0xnvAWwGefhyG+oBQ3d7YoRNxEw3t+ER3k4E="
   }
 }

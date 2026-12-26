@@ -1,4 +1,16 @@
 {
+  "0.4.1": {
+    "lead": "Was schon auf der Liste steht, wird bei schlechter Verbindung nicht mehr doppelt hochgezählt.",
+    "sections": [
+      {
+        "title": "Mengen stimmen auch bei Funklöchern",
+        "where": "App für iPhone und iPad, Programme mit API-Schlüssel",
+        "body": "Kam eine Antwort des Servers nicht an, schickten die App und manche Programme denselben Eintrag noch einmal. Stand die Sache schon auf der Liste, zählte die Menge dann zweimal hoch: Aus 2 und 2 wurden 6. Der Server erkennt die Wiederholung jetzt und ändert nichts. Das gilt auch mit der App, die du schon hast."
+      }
+    ],
+    "smallTitle": "",
+    "small": []
+  },
   "0.4.0": {
     "lead": "Dashboards und andere Programme können jetzt dieselben Artikel und Bilder zeigen wie nexbasket selbst und bleiben von allein aktuell, wenn neue dazukommen.",
     "sections": [

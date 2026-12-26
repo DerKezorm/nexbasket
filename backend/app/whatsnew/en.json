@@ -1,4 +1,16 @@
 {
+  "0.4.1": {
+    "lead": "What is on the list already no longer counts up twice when the connection is poor.",
+    "sections": [
+      {
+        "title": "Quantities stay right where the signal drops",
+        "where": "App for iPhone and iPad, programs with an API key",
+        "body": "When an answer of the server got lost, the app and some programs sent the same entry again. If the thing was on the list already, its quantity then went up twice: 2 and 2 made 6. The server now recognises the repetition and changes nothing. This works with the app you already have."
+      }
+    ],
+    "smallTitle": "",
+    "small": []
+  },
   "0.4.0": {
     "lead": "Dashboards and other programs can now show the same items and pictures as nexbasket itself, and keep up by themselves when there are new ones.",
     "sections": [
