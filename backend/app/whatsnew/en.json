@@ -1,4 +1,18 @@
 {
+  "0.4.0": {
+    "lead": "Dashboards and other programs can now show the same items and pictures as nexbasket itself, and keep up by themselves when there are new ones.",
+    "sections": [
+      {
+        "title": "All items over the API",
+        "where": "My account › Connections › API keys",
+        "body": "A program with an API key can read every item with its kinds, departments and pictures, and for each list your own items and what you often buy. That lets a wall tablet offer the same tiles as the quick selection here. Tapping one puts exactly that item on the list."
+      }
+    ],
+    "smallTitle": "Also",
+    "small": [
+      "The entries of a list now come with their picture. Programs you already use, and the app for iPhone and iPad, keep working as before."
+    ]
+  },
   "0.3.0": {
     "lead": "Programs and AI tools can now work with your shopping lists, only reading if you like. Both are off until the operator switches them on.",
     "sections": [

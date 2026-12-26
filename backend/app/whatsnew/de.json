@@ -1,4 +1,18 @@
 {
+  "0.4.0": {
+    "lead": "Dashboards und andere Programme können jetzt dieselben Artikel und Bilder zeigen wie nexbasket selbst und bleiben von allein aktuell, wenn neue dazukommen.",
+    "sections": [
+      {
+        "title": "Alle Artikel über die API",
+        "where": "Mein Konto › Verbindungen › API-Schlüssel",
+        "body": "Ein Programm mit API-Schlüssel kann alle Artikel mit Sorten, Abteilungen und Bildern lesen, dazu je Liste deine eigenen Artikel und was du oft kaufst. So bietet zum Beispiel ein Tablet an der Wand dieselben Kacheln an wie die Schnellauswahl hier. Ein Tipp darauf setzt genau diesen Artikel auf die Liste."
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "Die Einträge einer Liste bringen jetzt ihr Bild mit. Programme, die du schon benutzt, und die App für iPhone und iPad laufen weiter wie bisher."
+    ]
+  },
   "0.3.0": {
     "lead": "Programme und KI-Werkzeuge können jetzt mit deinen Einkaufslisten arbeiten, auf Wunsch nur lesend. Beides ist aus, bis der Betreiber es einschaltet.",
     "sections": [
