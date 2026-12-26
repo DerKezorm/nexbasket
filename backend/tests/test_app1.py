@@ -67,6 +67,21 @@ def test_a_device_reaches_its_lists_and_nothing_of_the_browser() -> None:
         assert browser.get("/api/app/1/lists").status_code == 401
 
 
+def test_a_device_that_sends_again_counts_up_once() -> None:
+    kim = make_account("kim")
+    key = pair(kim)
+    with new_client(kim) as browser:
+        made = browser.post("/api/lists", json={"name": "Groceries"}).json()
+        there = browser.post(f"/api/lists/{made['id']}/entries", json={"label": "Milch", "item": "milk", "qty": 2}).json()
+    with app_client(key) as device:
+        body = {"id": "0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0", "label": "Milch", "item": "milk", "qty": 2}
+        path = f"/api/app/1/lists/{made['id']}/entries"
+        assert device.post(path, json=body).json()["merged"] is True
+        again = device.post(path, json=body).json()
+        assert again["repeated"] is True
+        assert (again["entry"]["id"], again["entry"]["qty"]) == (there["entry"]["id"], 4)
+
+
 def test_a_disconnected_device_hears_why() -> None:
     kim = make_account("kim")
     key = pair(kim)

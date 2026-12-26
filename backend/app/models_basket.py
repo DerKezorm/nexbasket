@@ -75,6 +75,19 @@ class Entry(Base):
     done_by: Mapped[int | None] = mapped_column(ForeignKey("accounts.id", ondelete="SET NULL"), nullable=True)
 
 
+class CountedStep(Base):
+    """The id of a step that made no entry of its own because the same thing was on the list already and counted up.
+    Without it, the same step sent again after a lost answer would count up once more. It goes with the entry it
+    counted up, or after ``KEEP_STEPS`` (``routers/lists.py``)."""
+
+    __tablename__ = "counted_steps"
+
+    #: As the device or program sent it.
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    entry_id: Mapped[str] = mapped_column(ForeignKey("entries.id", ondelete="CASCADE"), index=True)
+    at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+
+
 class Announcement(Base):
     """Something put on a shared list that the others have not been told about yet (``services/announce.py``): who
     put it there and when. It waits here for the person to finish, so a restart loses nothing. ``entry_id`` is no

@@ -143,10 +143,13 @@ One entry.
 `text` as a person types it, in German or English: item, icon, department, quantity, unit and store are found from it.
 `quantity`, `unit` and `store` as fields of their own win over the text. Instead of `text`, `item` with
 or without `kind` names something of the catalog, as `add` there has it. `id` (8 to 36 letters, digits and dashes): an
-id of your own; the same request sent twice then adds nothing twice.
+id of your own; the same request sent twice then adds nothing twice, also where the first one only counted up what was
+there. Send it again after a lost answer. nexbasket knows the `id` as long as the entry is there, and for 30 days when it
+only counted up.
 
 The answer is `{"entry": {…}, "merged": false, "repeated": false}`. `merged`: the same thing was on the list already and
-counts up. `repeated`: the `id` was there already and nothing was done.
+counts up; the answer has that entry's id, not yours. `repeated`: the `id` was there already and nothing was done;
+`entry` is the one it made or counted up, as it is now.
 
 ### `PATCH /api/v1/entries/{id}`
 

@@ -63,6 +63,20 @@ def test_an_entry_from_the_first_word_to_its_end(client: TestClient, account: Ac
     assert everything() == {}
 
 
+def test_a_request_sent_again_counts_up_once(client: TestClient, account: Account) -> None:
+    """The answer got lost, the program asks once more with the same id: 2 and 2 are 4, not 6."""
+    home = a_list(client, "Home")
+    writes = api(make_key(client, "api", right="write"))
+    there = writes.post(f"/api/v1/lists/{home}/entries", json={"text": "2l milk"}).json()["entry"]
+    body = {"text": "2l milk", "id": "22222222-bbbb"}
+    first = writes.post(f"/api/v1/lists/{home}/entries", json=body).json()
+    assert (first["merged"], first["repeated"], first["entry"]["quantity"]) == (True, False, 4)
+    again = writes.post(f"/api/v1/lists/{home}/entries", json=body)
+    assert again.status_code == 200
+    assert again.json() == {"entry": first["entry"], "merged": False, "repeated": True}
+    assert again.json()["entry"]["id"] == there["id"] and len(everything()) == 1
+
+
 def test_a_reading_key_changes_nothing(client: TestClient, account: Account) -> None:
     home = a_list(client, "Home")
     milk = put_on(client, home, "Milk", item="milk")

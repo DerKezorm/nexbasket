@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.models import Account
@@ -41,6 +42,110 @@ def test_the_same_step_twice_adds_nothing_twice(client: TestClient, account: Acc
     repeated = _add(client, row["id"], id="11111111-aaaa")
     assert repeated["repeated"] is True
     assert len(client.get(f"/api/lists/{row['id']}").json()["entries"]) == 1
+
+
+def test_the_same_step_twice_counts_up_once(client: TestClient, account: Account) -> None:
+    """0.4.0 forgot the id of a step that only counted something up: 2, and 2 more sent twice, made 6."""
+    row = _list(client)
+    there = _add(client, row["id"], qty=2)["entry"]
+    first = _add(client, row["id"], id="22222222-bbbb", qty=2)
+    assert first["merged"] is True and first["repeated"] is False and first["entry"]["qty"] == 4
+    for _ in range(2):
+        again = _add(client, row["id"], id="22222222-bbbb", qty=2)
+        assert again == {"entry": first["entry"], "merged": False, "repeated": True}
+    shown = client.get(f"/api/lists/{row['id']}").json()["entries"]
+    assert [(entry["id"], entry["qty"]) for entry in shown] == [(there["id"], 4)]
+    # Another step is another step, and one without an id always counts.
+    assert _add(client, row["id"], id="33333333-cccc", qty=2)["entry"]["qty"] == 6
+    assert _add(client, row["id"])["entry"]["qty"] == 7
+    assert _add(client, row["id"])["entry"]["qty"] == 8
+
+
+def test_a_step_that_counted_up_puts_nothing_on_again_once_it_is_bought(client: TestClient, account: Account) -> None:
+    row = _list(client)
+    there = _add(client, row["id"])["entry"]
+    _add(client, row["id"], id="22222222-bbbb")
+    client.post(f"/api/entries/{there['id']}/done")
+    again = _add(client, row["id"], id="22222222-bbbb")
+    assert again["repeated"] is True and again["entry"]["id"] == there["id"] and again["entry"]["done_at"]
+    assert client.get(f"/api/lists/{row['id']}").json()["entries"] == []
+
+
+def test_the_id_of_a_step_that_counted_up_opens_no_other_list(client: TestClient, account: Account) -> None:
+    row = _list(client)
+    _add(client, row["id"])
+    _add(client, row["id"], id="22222222-bbbb")
+    with new_client(make_account("anna")) as as_anna:
+        hers = _list(as_anna, "Annas")
+        answer = as_anna.post(f"/api/lists/{hers['id']}/entries", json={"label": "Milch", "id": "22222222-bbbb"})
+        assert answer.status_code == 404 and answer.json()["detail"]["code"] == "not_found"
+
+
+def test_steps_that_counted_up_are_forgotten_in_time_and_with_their_entry(client: TestClient, account: Account) -> None:
+    from sqlalchemy import select, update
+
+    from app.db import SessionLocal
+    from app.models import utcnow
+    from app.models_basket import CountedStep
+    from app.routers.lists import KEEP_STEPS
+
+    def known() -> set[str]:
+        with SessionLocal() as db:
+            return set(db.scalars(select(CountedStep.id)))
+
+    row = _list(client)
+    milk = _add(client, row["id"])["entry"]
+    _add(client, row["id"], id="22222222-bbbb")
+    _add(client, row["id"], id="33333333-cccc")
+    with SessionLocal() as db:
+        db.execute(update(CountedStep).where(CountedStep.id == "22222222-bbbb").values(at=utcnow() - KEEP_STEPS * 1.01))
+        db.execute(update(CountedStep).where(CountedStep.id == "33333333-cccc").values(at=utcnow() - KEEP_STEPS * 0.99))
+        db.commit()
+    _add(client, row["id"], id="44444444-dddd")
+    assert known() == {"33333333-cccc", "44444444-dddd"}
+    assert client.delete(f"/api/entries/{milk['id']}").status_code == 204
+    assert known() == set()
+    # A list or an account that goes takes them along as well.
+    _add(client, row["id"])
+    _add(client, row["id"], id="55555555-eeee")
+    assert known() == {"55555555-eeee"}
+    assert client.delete(f"/api/lists/{row['id']}").status_code == 204
+    assert known() == set()
+
+
+def test_a_step_sent_again_while_the_first_is_at_work_counts_up_once(client: TestClient, account: Account,
+                                                                     monkeypatch: pytest.MonkeyPatch) -> None:
+    """A program that gives up waiting sends again although the server is still busy with the first one."""
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    from app.routers import lists as router
+
+    row = _list(client)
+    _add(client, row["id"], qty=2)
+    real = router._same_kind
+
+    def slow(entry: object, body: object) -> bool:
+        time.sleep(0.1)
+        return real(entry, body)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(router, "_same_kind", slow)
+    with ThreadPoolExecutor(4) as pool:
+        answers = list(pool.map(lambda _: _add(client, row["id"], id="22222222-bbbb", qty=2), range(4)))
+    assert sorted(answer["repeated"] for answer in answers) == [False, True, True, True]
+    assert client.get(f"/api/lists/{row['id']}").json()["entries"][0]["qty"] == 4
+
+
+def test_a_database_of_0_4_0_gets_the_table_at_the_start(client: TestClient, account: Account) -> None:
+    from app.db import engine, init_db
+
+    row = _list(client)
+    _add(client, row["id"], qty=2)
+    with engine.begin() as connection:
+        connection.exec_driver_sql("DROP TABLE counted_steps")
+    init_db()
+    for _ in range(2):
+        assert _add(client, row["id"], id="22222222-bbbb", qty=2)["entry"]["qty"] == 4
 
 
 def test_bought_goes_to_recent_and_comes_back(client: TestClient, account: Account) -> None:

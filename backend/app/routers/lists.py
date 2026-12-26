@@ -13,6 +13,7 @@ import asyncio
 import contextlib
 import logging
 import re
+import threading
 from collections.abc import AsyncIterator
 from datetime import datetime, timedelta
 from typing import Any
@@ -32,6 +33,7 @@ from ..models_basket import (
     ROLE_VIEW,
     Announcement,
     BasketList,
+    CountedStep,
     Entry,
     Favorite,
     LearnedWord,
@@ -64,6 +66,9 @@ REMOVED = 40
 MAX_ITEMS = 300
 #: A tick taken back within this time was a slip: the purchase goes too. Later, "again" means bought and wanted anew.
 UNDO_PURCHASE = timedelta(minutes=30)
+#: So long the id of a step that only counted something up is remembered: a phone may send it again days later, once it
+#: is online.
+KEEP_STEPS = timedelta(days=30)
 #: What one answer of the statistics carries at most.
 MAX_PURCHASES = 50000
 
@@ -456,12 +461,28 @@ def seen_list(list_id: int, account: Account, db: DbSession) -> Response:
 
 # --- entries ----------------------------------------------------------------------------------------------------
 
+#: One thing at a time goes on a list: a step sent again while the first one is still at work must find what that one
+#: did. The server runs as one process (``--workers 1``).
+_adding = threading.Lock()
+
+
+def _known_step(db: Session, step_id: str) -> Entry | None:
+    """What a step with this id did already: the entry it made, or the one it counted up."""
+    step = db.get(CountedStep, step_id)
+    return db.get(Entry, step.entry_id if step is not None else step_id)
+
 
 @router.post("/lists/{list_id}/entries", summary="Put something on the list; the same thing again counts up")
 def add_entry(list_id: int, body: EntryIn, request: Request, account: Account, db: DbSession) -> dict[str, Any]:
+    with _adding:
+        return _add_entry(list_id, body, request, account, db)
+
+
+def _add_entry(list_id: int, body: EntryIn, request: Request | None, account: AccountRow,
+               db: Session) -> dict[str, Any]:
     row, _ = open_list(db, list_id, account.id, "edit")
     if body.id:
-        known = db.get(Entry, body.id)
+        known = _known_step(db, body.id)
         if known is not None:
             if known.list_id != row.id:
                 raise error("not_found", "Not found.", 404)
@@ -485,6 +506,9 @@ def add_entry(list_id: int, body: EntryIn, request: Request, account: Account, d
         if body.store and not entry.store:
             entry.store = body.store
         entry.updated_at = now
+        db.execute(delete(CountedStep).where(CountedStep.at < now - KEEP_STEPS))
+        if body.id:
+            db.add(CountedStep(id=body.id, entry_id=entry.id, at=now))
         db.commit()
         _tell(db, row, "entry", account.id, request)
         return {"entry": _entry_out(entry), "merged": True, "repeated": False}
