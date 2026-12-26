@@ -109,6 +109,7 @@ def _entry_out(who: Reach, people: _People, row: BasketList, entry: Entry) -> di
         "id": entry.id, "list_id": row.id, "name": name, "detail": detail, "item": entry.item or None,
         "quantity": entry.qty, "unit": entry.unit, "store": entry.store, "note": entry.comment,
         "department": recognition.department(entry.cat, who.language),
+        "icon": entry.icon, "picture": recognition.picture(entry.icon),
         "added_by": people.name(row, entry.added_by), "added_at": entry.added_at.isoformat(),
         "bought": entry.done_at is not None, "bought_by": people.name(row, entry.done_by),
         "bought_at": entry.done_at.isoformat() if entry.done_at else None,
@@ -148,6 +149,35 @@ def one_entry(db: Session, who: Reach, entry_id: str) -> dict[str, Any]:
     return _entry_out(who, _People(db), row, entry)
 
 
+def catalog(who: Reach) -> dict[str, Any]:
+    """What this server knows by name, for a program that offers things to tap: departments, items, their kinds."""
+    return recognition.catalog(who.language)
+
+
+def picks(db: Session, who: Reach, list_id: int) -> dict[str, Any]:
+    """What a list offers beside the catalog, as the quick selection of the interface: its own things, and what was on
+    it at least twice, the most frequent first."""
+    row, _role = _list(db, who, list_id)
+    found = interface.get_list(row.id, who.account, db)
+
+    def one(name: str, detail: str, icon: str, cat: str, add: dict[str, str]) -> dict[str, Any]:
+        return {"name": name, "detail": detail, "department": recognition.department_id(cat), "icon": icon,
+                "picture": recognition.picture(icon), "add": add}
+
+    often = []
+    for entry in found["often"]:
+        name, detail = recognition.shown(entry["item"], entry["variant"], entry["label"], entry["own_label"],
+                                         who.language)
+        exact = None if entry["own_label"] else recognition.exactly(entry["item"], entry["variant"])
+        kind = {"kind": entry["variant"]} if entry["variant"] else {}
+        add = {"item": entry["item"], **kind} if exact else {"text": entry["label"]}
+        often.append({**one(name, detail, entry["icon"], entry["cat"], add), "item": entry["item"] or None,
+                      "count": entry["count"]})
+    return {"own": [one(thing["name"], "", thing["icon"], thing["cat"], {"text": thing["name"]})
+                    for thing in found["items"]],
+            "often": often}
+
+
 # --- changing --------------------------------------------------------------------------------------------------------
 
 
@@ -180,12 +210,15 @@ def _checked(shape: type[Any], values: dict[str, Any]) -> Any:
         raise error("invalid_input", f"Not a valid value: {', '.join(fields)}.", 422, fields=fields) from None
 
 
-def add(db: Session, who: Reach, list_id: int, text: str, *, quantity: float | None = None, unit: str | None = None,
-        store: str | None = None, note: str | None = None, entry_id: str | None = None) -> dict[str, Any]:
-    """One thing on a list, typed as a person would. The same thing again counts up (``merged``). ``quantity``,
-    ``unit`` and ``store`` win over what the text says."""
+def add(db: Session, who: Reach, list_id: int, text: str = "", *, item: str = "", kind: str = "",
+        quantity: float | None = None, unit: str | None = None, store: str | None = None, note: str | None = None,
+        entry_id: str | None = None) -> dict[str, Any]:
+    """One thing on a list, typed as a person would, or an ``item`` of the catalog (with its ``kind``) as it is. The
+    same thing again counts up (``merged``). ``quantity``, ``unit`` and ``store`` win over what the text says."""
     _list(db, who, list_id, "edit")
-    draft = _recognised(db, list_id, text)
+    draft = recognition.exactly(item, kind) if item else _recognised(db, list_id, text)
+    if draft is None:
+        raise error("invalid_input", "The catalog has no such item or kind.", 422, fields=["item", "kind"])
     body = _checked(interface.EntryIn, {
         **draft.fields(), "id": entry_id, "qty": draft.qty if quantity is None else quantity,
         "unit": draft.unit if unit is None else unit, "store": draft.store if store is None else store,
@@ -240,5 +273,5 @@ def remove(db: Session, who: Reach, entry_id: str) -> None:
     interface.delete_entry(entry_id, None, who.account, db)
 
 
-__all__ = ["BOUGHT", "DEFAULT", "MOST", "OPEN", "TEXT", "Reach", "add", "check", "entries", "lists", "one_entry",
-           "one_list", "reach", "remove", "update"]
+__all__ = ["BOUGHT", "DEFAULT", "MOST", "OPEN", "TEXT", "Reach", "add", "catalog", "check", "entries", "lists",
+           "one_entry", "one_list", "picks", "reach", "remove", "update"]

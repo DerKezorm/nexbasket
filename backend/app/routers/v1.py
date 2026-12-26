@@ -28,7 +28,7 @@ from ..vendor.nexschluessel.errors import KeyRefused
 router = APIRouter(prefix="/api/v1", tags=["api v1"])
 
 #: What this server's ``/api/v1`` offers; a program asks for a word before it uses it.
-FEATURES = ["lists", "entries"]
+FEATURES = ["lists", "entries", "catalog"]
 
 
 def caller(request: Request) -> Caller:
@@ -116,12 +116,60 @@ class EntryOut(BaseModel):
     store: str
     note: str
     department: str
+    #: The name of its drawing (``milk``), or a symbol with a colour (``l:gift:berry``).
+    icon: str
+    #: Where this server has the drawing (``/food/milk.svg``, no key needed), null for a symbol.
+    picture: str | None
     #: Display names; null for somebody who is no longer on the list.
     added_by: str | None
     added_at: str
     bought: bool
     bought_by: str | None
     bought_at: str | None
+
+
+class DepartmentOut(BaseModel):
+    id: str
+    name: str
+
+
+class KindOut(BaseModel):
+    #: Both as an entry shows them: "Toast", or "Eggs" with "Free-range" in the second line.
+    name: str
+    detail: str
+    icon: str
+    picture: str | None
+    #: Send this as it is to ``POST /lists/{id}/entries`` to put exactly this on a list.
+    add: dict[str, str]
+
+
+class ItemOut(KindOut):
+    id: str
+    #: The id of its department.
+    department: str
+    kinds: list[KindOut]
+
+
+class CatalogOut(BaseModel):
+    #: In the order of a shop.
+    departments: list[DepartmentOut]
+    items: list[ItemOut]
+
+
+class OwnOut(KindOut):
+    department: str
+
+
+class OftenOut(OwnOut):
+    #: The item of the catalog, null for free text and a list's own things.
+    item: str | None
+    #: How many times it was on the list.
+    count: int
+
+
+class PicksOut(BaseModel):
+    own: list[OwnOut]
+    often: list[OftenOut]
 
 
 class EntriesOut(BaseModel):
@@ -134,7 +182,10 @@ class AddIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     #: As a person types it: "2l oat milk @Lidl".
-    text: str = Field(min_length=1, max_length=program_lists.TEXT)
+    text: str | None = Field(default=None, min_length=1, max_length=program_lists.TEXT)
+    #: Instead of the text: something of the catalog, as ``add`` there has it.
+    item: str | None = Field(default=None, min_length=1, max_length=40)
+    kind: str | None = Field(default=None, min_length=1, max_length=80)
     #: These win over what the text says.
     quantity: float | None = Field(default=None, gt=0, le=100000)
     unit: Unit | None = None
@@ -187,6 +238,17 @@ def one_list(list_id: int, found: Reader, db: DbSession) -> dict[str, Any]:
     return program_lists.one_list(db, found.reach, list_id)
 
 
+@router.get("/lists/{list_id}/picks", summary="A list's own things and what is often on it", response_model=PicksOut)
+def picks(list_id: int, found: Reader, db: DbSession) -> dict[str, Any]:
+    return program_lists.picks(db, found.reach, list_id)
+
+
+@router.get("/catalog", summary="Every department and item this server knows, with kinds and drawings",
+            response_model=CatalogOut)
+def catalog(found: Reader) -> dict[str, Any]:
+    return program_lists.catalog(found.reach)
+
+
 @router.get("/entries", summary="What is on a list, or on all the key sees", response_model=EntriesOut)
 def entries(found: Reader, db: DbSession, list_id: int | None = None, state: Literal["open", "bought"] = "open",
             limit: Annotated[int, Query(ge=1, le=program_lists.MOST)] = program_lists.DEFAULT,
@@ -197,8 +259,11 @@ def entries(found: Reader, db: DbSession, list_id: int | None = None, state: Lit
 @router.post("/lists/{list_id}/entries", summary="Put something on a list; the same thing again counts up",
              response_model=AddOut)
 def add_entry(list_id: int, body: AddIn, found: Writer, db: DbSession) -> dict[str, Any]:
-    return program_lists.add(db, found.reach, list_id, body.text, quantity=body.quantity, unit=body.unit,
-                             store=body.store, note=body.note, entry_id=body.id)
+    if (body.text is None) == (body.item is None) or (body.kind is not None and body.item is None):
+        raise error("invalid_input", "Name what goes on the list: either a text, or an item of the catalog.", 422,
+                    fields=["text"])
+    return program_lists.add(db, found.reach, list_id, body.text or "", item=body.item or "", kind=body.kind or "",
+                             quantity=body.quantity, unit=body.unit, store=body.store, note=body.note, entry_id=body.id)
 
 
 @router.get("/entries/{entry_id}", summary="One entry", response_model=EntryOut)

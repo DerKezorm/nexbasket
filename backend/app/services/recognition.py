@@ -21,6 +21,7 @@ from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 CATALOG = Path(__file__).resolve().parents[1] / "catalog.json"
 
@@ -346,4 +347,44 @@ def department(cat: str, language: str) -> str:
     return (departments.get(cat) or departments["other"])["de" if language == "de" else "en"]
 
 
-__all__ = ["CATALOG", "UNITS", "Draft", "Learned", "Parsed", "department", "norm", "parse", "recognise", "shown"]
+def department_id(cat: str) -> str:
+    return cat if cat in _catalog().departments else "other"
+
+
+def picture(icon: str) -> str | None:
+    """Where this server has the drawing of an icon, without a sign-in; None for a symbol with a colour
+    (``l:gift:berry``), which has none."""
+    return None if icon.startswith("l:") else f"/food/{quote(icon or 'other', safe='')}.svg"
+
+
+def exactly(item_id: str, variant: str = "") -> Draft | None:
+    """An item of the catalog, or a kind of it by its key (its German name), as a tile puts it on a list; None when
+    the catalog has no such thing."""
+    item = _catalog().items.get(item_id)
+    number = _variant_number(item, variant) if item else -1
+    if item is None or item.id == "other" or (variant and number < 0):
+        return None
+    return _draft(_Match(item, number, "exact"), "", Parsed(name=""))
+
+
+def catalog(language: str) -> dict[str, Any]:
+    """Every department in the order of a shop, and every item with its kinds, in one language. ``name``
+    and ``detail`` as an entry shows them; ``add`` is what a program sends to put exactly that on a list."""
+    found = _catalog()
+
+    def one(item: Item, kind: Variant | None = None) -> dict[str, Any]:
+        icon = (kind.icon if kind else "") or item.icon
+        name, detail = shown(item.id, kind.de if kind else "", "", False, language)
+        return {"name": name, "detail": detail, "icon": icon, "picture": picture(icon),
+                "add": {"item": item.id, "kind": kind.de} if kind else {"item": item.id}}
+
+    return {
+        "departments": [{"id": key, "name": department(key, language)} for key in found.departments],
+        "items": [{"id": item.id, "department": item.cat, **one(item),
+                   "kinds": [one(item, kind) for kind in item.variants]}
+                  for item in found.items.values() if item.id != "other"],
+    }
+
+
+__all__ = ["CATALOG", "UNITS", "Draft", "Learned", "Parsed", "catalog", "department", "department_id", "exactly",
+           "norm", "parse", "picture", "recognise", "shown"]

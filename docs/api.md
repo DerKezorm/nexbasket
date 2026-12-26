@@ -47,8 +47,8 @@ account makes its own API keys under **Settings › My account › Connections �
 
 ## `GET /api/v1/me`
 
-Whose key it is: `{"id", "name", "display_name", "level": "read"|"write", "version", "features": ["lists", "entries"],
-"expires_at"}`. `features` names what this server offers; `expires_at` is null for a key that never runs out.
+Whose key it is: `{"id", "name", "display_name", "level": "read"|"write", "version", "features": ["lists", "entries",
+"catalog"], "expires_at"}`. `features` names what this server offers; `expires_at` is null for a key that never runs out.
 
 ## Lists
 
@@ -68,6 +68,42 @@ those others put on since the account last looked. `role`: `owner`, `edit` or `v
 
 One of them, the same shape.
 
+### `GET /api/v1/lists/{id}/picks`
+
+What the list offers to tap beside the catalog. A server that has it names `catalog` in `features`.
+
+```json
+{ "own": [{ "name": "Grandma's jam", "detail": "", "department": "pantry", "icon": "honey",
+            "picture": "/food/honey.svg", "add": { "text": "Grandma's jam" } }],
+  "often": [{ "name": "Eggs", "detail": "Free-range", "department": "dairy", "icon": "egg",
+              "picture": "/food/egg.svg", "add": { "item": "egg", "kind": "Freiland" },
+              "item": "egg", "count": 9 }] }
+```
+
+`own`: things somebody added to this list. `often`: what was on it at least twice, the most frequent first, 24 at most.
+`department` is an id from the catalog.
+
+## Catalog
+
+### `GET /api/v1/catalog`
+
+Every item the server knows, for a program that offers things to tap. The names are in the language of the account; it
+changes only with a new version of the server (`version` in `/me`).
+
+```json
+{ "departments": [{ "id": "produce", "name": "Fruit & vegetables" }],
+  "items": [{ "id": "apple", "name": "Apples", "detail": "", "department": "produce", "icon": "apple",
+              "picture": "/food/apple.svg", "add": { "item": "apple" },
+              "kinds": [{ "name": "Apples", "detail": "Elstar", "icon": "apple",
+                          "picture": "/food/apple.svg",
+                          "add": { "item": "apple", "kind": "Elstar" } }] }] }
+```
+
+`departments` stand in the order of a shop. `name` and `detail` are what the entry will show: a kind with a name of its
+own has it as `name` ("Oat milk"), any other says in `detail` what it is. Send `add` of an item, a kind or a pick as it is to
+`POST /api/v1/lists/{id}/entries`, and exactly that is on the list; other fields (`quantity`, `note`) may go with it.
+`picture` as on an entry.
+
 ## Entries
 
 An entry as `/api/v1` shows it, its names in the language of the account:
@@ -75,6 +111,7 @@ An entry as `/api/v1` shows it, its names in the language of the account:
 ```json
 { "id": "…", "list_id": 3, "name": "Oat milk", "detail": "", "item": "milk",
   "quantity": 2, "unit": "l", "store": "Lidl", "note": "", "department": "Dairy & eggs",
+  "icon": "milk", "picture": "/food/milk.svg",
   "added_by": "Alex", "added_at": "2026-12-24T09:12:03+00:00",
   "bought": false, "bought_by": null, "bought_at": null }
 ```
@@ -83,6 +120,8 @@ An entry as `/api/v1` shows it, its names in the language of the account:
   line of its tile, or empty.
 - `quantity`: null when none was given. `unit`: empty for pieces, else one of `g`, `kg`, `ml`, `l`, `pack`, `can`,
   `bottle`, `bunch`, `cup`, `jar`, `crate`, `net`.
+- `picture`: where this server has the drawing of the entry, as an SVG and without a key; null when its `icon` is a symbol
+  with a colour (`l:gift:berry`).
 - `added_by`, `bought_by`: display names; null for somebody who is no longer on the list.
 
 ### `GET /api/v1/entries`
@@ -102,7 +141,8 @@ One entry.
 ```
 
 `text` as a person types it, in German or English: item, icon, department, quantity, unit and store are found from it.
-`quantity`, `unit` and `store` as fields of their own win over the text. `id` (8 to 36 letters, digits and dashes): an
+`quantity`, `unit` and `store` as fields of their own win over the text. Instead of `text`, `item` with
+or without `kind` names something of the catalog, as `add` there has it. `id` (8 to 36 letters, digits and dashes): an
 id of your own; the same request sent twice then adds nothing twice.
 
 The answer is `{"entry": {…}, "merged": false, "repeated": false}`. `merged`: the same thing was on the list already and
