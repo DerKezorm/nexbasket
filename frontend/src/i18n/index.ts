@@ -1,10 +1,10 @@
 /**
- * Languages. English and German ship with the app; the operator can add more as JSON files, which the
+ * Languages. English, German and French ship with the app; the operator can add more as JSON files, which the
  * server offers under `/api/locales` (the shared module `vendor/nexsprachen`: the list, the files, the choices of the
  * language menus).
  *
  * English is always loaded and is the fallback: an added language may be incomplete, and whatever it leaves out
- * appears in English instead of as a raw key. An added file for `en` or `de` is laid over the shipped texts, so a
+ * appears in English instead of as a raw key. An added file for a shipped language is laid over the shipped texts, so a
  * wording can be changed without a release.
  *
  * Texts are rendered as text by React. No translation is ever put into the page as HTML, because an added file
@@ -21,9 +21,11 @@ import { initReactI18next } from 'react-i18next'
 import { kontenVariables } from '../vendor/nexkonten/konten'
 import kontenDe from '../vendor/nexkonten/konten.de.json'
 import kontenEn from '../vendor/nexkonten/konten.en.json'
+import kontenFr from '../vendor/nexkonten/konten.fr.json'
 import { postVariables } from '../vendor/nexpost/post'
 import postDe from '../vendor/nexpost/post.de.json'
 import postEn from '../vendor/nexpost/post.en.json'
+import postFr from '../vendor/nexpost/post.fr.json'
 import { oidcVariables, oidcWording } from '../vendor/nexoidc/oidc'
 import { ownLanguages, useLanguageOptions, type LanguageOption } from '../vendor/nexsprachen/languages'
 import { CODE, languageForModules, SPRACHEN_TEXTS, withModules } from '../vendor/nexsprachen/sprachen'
@@ -40,24 +42,31 @@ import oidcDe from '../vendor/nexoidc/oidc.de.json'
 import oidcEn from '../vendor/nexoidc/oidc.en.json'
 import ownDe from './de.json'
 import ownEn from './en.json'
+import ownFr from './fr.json'
+import oidcFr from './oidc.fr.json'
 
 type Texts = Record<string, unknown>
 
 /** nexbasket's own texts with the shared sign-in texts, the account texts and the mail texts. */
 const en: Texts = { ...ownEn, ...oidcWording(oidcEn, { singleAccount: false, invitations: true }), ...kontenEn, ...postEn }
 const de: Texts = { ...ownDe, ...oidcWording(oidcDe, { singleAccount: false, invitations: true }), ...kontenDe, ...postDe }
+/** The shared sign-in module has no French yet: nexbasket keeps the French words of it next to its own, in the shape of
+ * `oidc.en.json` (the file every nex app with French ships). */
+const fr: Texts = { ...ownFr, ...oidcWording(oidcFr, { singleAccount: false, invitations: true }), ...kontenFr, ...postFr }
 /** What `{{app}}` stands for in the shared texts. */
 export const APP_NAME = 'nexbasket'
 
 export const SHIPPED: Record<string, { name: string; texts: Texts }> = {
   en: { name: 'English', texts: en },
   de: { name: 'Deutsch', texts: de },
+  fr: { name: 'Français', texts: fr },
 }
 
 /** The built-in languages for the language menus, as the server names them. */
 export const BUILT_IN = [
   { code: 'de', name: 'Deutsch' },
   { code: 'en', name: 'English' },
+  { code: 'fr', name: 'Français' },
 ] as const
 
 /** nexbasket's English texts as i18next has them (without the modules' words, see `templateTexts`). */
@@ -142,7 +151,8 @@ i18n.on('languageChanged', (code: string) => {
   document.documentElement.lang = code
 })
 i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, de: { translation: de } },
+  // From the one list, so a shipped language is never offered without its texts.
+  resources: Object.fromEntries(Object.entries(SHIPPED).map(([code, { texts }]) => [code, { translation: texts }])),
   lng: first in SHIPPED ? first : FALLBACK,
   fallbackLng: FALLBACK,
   interpolation: {

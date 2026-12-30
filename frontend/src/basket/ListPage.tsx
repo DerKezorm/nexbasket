@@ -16,7 +16,7 @@ import { useTitle } from '../lib/title'
 import { useAuth } from '../state/auth'
 import { useShareTexts } from '../vendor/nexteilen'
 import { basketApi, newId, useLearned, useLive, type Entry, type EntryChange, type ListFull } from './api'
-import { CATEGORIES, freeDraft, item, norm, qtyText, suggest, thingDraft, unitLabel, variantDraft, view, type Draft } from './engine'
+import { CATEGORIES, freeDraft, item, norm, suggest, thingDraft, unitLabel, variantDraft, view, type Draft } from './engine'
 import { EntryMenu, type SheetFocus } from './EntryMenu'
 import { EntrySheet } from './EntrySheet'
 import { ListDialog } from './ListDialog'
@@ -27,7 +27,7 @@ import { EntryRows, History } from './EntryRows'
 import { QuickPick } from './QuickPick'
 import { ShareList } from './Share'
 import { AddedBy, FoodIcon, ListMark, People, Section } from './ui'
-import { decimalMark, useLang, useLocale } from './util'
+import { amountText, decimalMark, useLang, useLocale } from './util'
 
 const HOLD_MS = 450
 const STRIP_MS = 9000
@@ -363,7 +363,7 @@ export function ListPage() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         {s.list.map((d, i) => {
           const v = view(d, lang)
-          const extra = i === 0 ? [qtyText(s.p, lang), s.p.store ? '@' + s.p.store : ''].filter(Boolean).join(' ') : ''
+          const extra = i === 0 ? [amountText(s.p, lang), s.p.store ? '@' + s.p.store : ''].filter(Boolean).join(' ') : ''
           const sub = [v.label !== v.it[lang] && d.item ? v.it[lang] : '', v.v && v.v[lang] !== v.label ? v.v[lang] : ''].filter(Boolean).join(' · ') || CATEGORIES.find((c) => c.id === d.cat)?.[lang]
           return (
             <button
@@ -527,7 +527,7 @@ export function ListPage() {
                   <div className="nb-tiles">
                     {group.entries.map((entry) => {
                       const v = view(entry, lang)
-                      const bits = [v.sub, qtyText(entry, lang)].filter(Boolean).join(' · ')
+                      const bits = [v.sub, amountText(entry, lang)].filter(Boolean).join(' · ')
                       return (
                         <button key={entry.id} type="button" className="nb-tile" data-fresh={fresh(entry)} aria-label={[v.label, bits, entry.store, entry.comment].filter(Boolean).join(', ')} {...(canEdit ? tileHandlers(entry) : { onClick: () => setSheet(entry.id) })} data-testid="tile">
                           {entry.comment && <MessageSquare className="h-3.5 w-3.5" style={{ position: 'absolute', top: 7, left: 7, color: 'var(--act)' }} aria-hidden />}

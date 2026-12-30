@@ -131,6 +131,10 @@ TOOL_WORDS = {
            "move_entry": "Move “{thing}” from “{list}” to “{target}”",
            "check_entry": "Tick off “{thing}” on “{list}”", "open_entry": "Open “{thing}” on “{list}” again",
            "remove_entry": "Take “{thing}” off “{list}”"},
+    "fr": {"add_entry": "Mettre « {thing} » sur « {list} »", "update_entry": "Modifier « {thing} » sur « {list} »",
+           "move_entry": "Déplacer « {thing} » de « {list} » vers « {target} »",
+           "check_entry": "Cocher « {thing} » sur « {list} »", "open_entry": "Rouvrir « {thing} » sur « {list} »",
+           "remove_entry": "Retirer « {thing} » de « {list} »"},
 }
 
 
@@ -227,6 +231,10 @@ WAITING_WORDS = {
            "where": "Allow or decline it in nexbasket, under Settings › Connections. After 24 hours without an answer "
                     "the request expires.",
            "action": "Look and decide"},
+    "fr": {"subject": "Un programme attend votre accord", "asks": "« {key} » veut agir sur vos listes de courses :",
+           "where": "Autorisez-le ou refusez-le dans nexbasket, sous Réglages › Connexions. Sans réponse, la demande "
+                    "expire au bout de 24 heures.",
+           "action": "Voir et décider"},
 }
 
 

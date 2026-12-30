@@ -58,11 +58,14 @@ ADDED = "added"
 #: Somebody else put something on a list this account shares (``services/announce.py``).
 ADDED_KIND = PushKind(
     id=ADDED,
-    title={"de": "Neues auf geteilten Listen", "en": "New on shared lists"},
+    title={"de": "Neues auf geteilten Listen", "en": "New on shared lists",
+           "fr": "Nouveautés sur les listes partagées"},
     hint={"de": "Wenn jemand anderes etwas auf eine geteilte Liste setzt. Gesammelt in einer Mitteilung, ein paar "
                 "Minuten nach dem letzten Artikel.",
           "en": "When somebody else puts something on a shared list. Collected into one notification, a few minutes "
-                "after the last item."},
+                "after the last item.",
+          "fr": "Quand quelqu’un d’autre met quelque chose sur une liste partagée. Regroupé en une notification, "
+                "quelques minutes après le dernier article."},
 )
 
 CHANGED = "changed"
@@ -70,9 +73,11 @@ CHANGED = "changed"
 #: follow (``services/nudge.py``). Nothing shows on the device.
 CHANGED_KIND = PushKind(
     id=CHANGED,
-    title={"de": "Abgleich im Hintergrund", "en": "Background sync"},
+    title={"de": "Abgleich im Hintergrund", "en": "Background sync",
+           "fr": "Synchronisation en arrière-plan"},
     hint={"de": "Holt Änderungen sofort aufs Gerät und in die Widgets, ohne etwas anzuzeigen.",
-          "en": "Brings changes to the device and its widgets at once without showing anything."},
+          "en": "Brings changes to the device and its widgets at once without showing anything.",
+          "fr": "Apporte aussitôt les modifications à l’appareil et à ses widgets, sans rien afficher."},
 )
 
 #: How many things the line names; the rest is "and 12 more".
@@ -81,6 +86,7 @@ NAMED = 3
 WORDS = {
     "de": {"one": "{name} hat {things} auf {list} gesetzt.", "and": " und ", "more": "{count} weitere"},
     "en": {"one": "{name} put {things} on {list}.", "and": " and ", "more": "{count} more"},
+    "fr": {"one": "{name} a mis {things} sur {list}.", "and": " et ", "more": "{count} autres"},
 }
 
 

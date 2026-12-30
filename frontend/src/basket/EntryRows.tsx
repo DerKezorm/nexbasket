@@ -11,9 +11,9 @@ import { useTranslation } from 'react-i18next'
 
 import type { MenuAnchor } from '../components/Menu'
 import type { Entry, ListFull, Removal } from './api'
-import { qtyText, view } from './engine'
+import { view } from './engine'
 import { AddedBy, FoodIcon } from './ui'
-import { useLang, useLocale, when } from './util'
+import { amountText, useLang, useLocale, when } from './util'
 
 const MINUTE = 60_000
 const HISTORY = 20
@@ -42,7 +42,7 @@ export function EntryRows({ entries, list, canEdit, onBought, onOpen, onRemove, 
     <div className="nb-rows">
       {entries.map((entry) => {
         const v = view(entry, lang)
-        const amount = qtyText(entry, lang)
+        const amount = amountText(entry, lang)
         const stay = lasted(entry.added_at, 'since')
         return (
           <div
@@ -163,7 +163,7 @@ export function History({ list, canEdit, folded = false, onClear, onAgain }: { l
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline gap-2">
                     <span className={'truncate font-semibold ' + (row.bought ? '' : 'line-through decoration-1')}>{v.label}</span>
-                    {qtyText(row.thing, lang) && <span className="shrink-0 text-xs text-mist-500">{qtyText(row.thing, lang)}</span>}
+                    {amountText(row.thing, lang) && <span className="shrink-0 text-xs text-mist-500">{amountText(row.thing, lang)}</span>}
                   </span>
                   <span className="block truncate text-xs text-mist-500" title={new Date(row.at).toLocaleString(locale)}>
                     {t(row.bought ? 'basket.boughtBy' : 'basket.removedBy', { name: name(row.by), when: when(row.at) })} · {t(stood.key, { count: stood.count })}

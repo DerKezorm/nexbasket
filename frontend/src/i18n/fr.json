@@ -152,12 +152,16 @@
     "too_many_favorites": "Vous avez déjà trop de favoris.",
     "bad_time": "Ce moment ne convient pas.",
     "item_exists": "Cette liste a déjà cet article.",
-    "too_many_items": "Cette liste a trop d'articles qui lui sont propres."
+    "too_many_items": "Cette liste a trop d'articles qui lui sont propres.",
+    "api_off": "L'administrateur n'a pas activé l'API (Serveur › Connexions › Interfaces).",
+    "token_reads_only": "Cette clé API est en lecture seule. Pour modifier, créez-en une qui écrit dans Mon compte › Connexions › Clés API.",
+    "origin_refused": "L'API est destinée aux programmes, pas aux pages web.",
+    "slow_down": "Trop de requêtes avec cette clé API. Patientez une minute.",
+    "entry_bought": "Cet article est déjà acheté. Rouvrez-le avant de le déplacer."
   },
   "me": {
     "emailDeclined": "nexbasket ne vous demandera plus cette adresse.",
     "emailTaken": "Adresse reprise.",
-    "linked": "Votre compte est lié à {{name}}.",
     "password": {
       "done": "Mot de passe modifié. Les autres navigateurs et appareils connectés doivent se reconnecter.",
       "submit": "Changer le mot de passe"
@@ -169,7 +173,6 @@
       "done": "Tous les autres navigateurs et appareils connectés sont déconnectés."
     },
     "setupFirst": "L'administrateur exige un deuxième facteur. Configurez-le ici, puis vous pourrez continuer.",
-    "unlinked": "N'est plus lié à {{name}}.",
     "picture": {
       "remove": "Supprimer la photo",
       "saved": "Photo de profil enregistrée.",
@@ -212,8 +215,8 @@
   "settings": {
     "saved": "Enregistré.",
     "title": "Réglages",
-    "things": "fichiers",
-    "thingsDative": "fichiers",
+    "things": "listes",
+    "thingsDative": "listes",
     "backToLists": "Retour aux listes",
     "areas": {
       "catalog": {
@@ -222,21 +225,12 @@
       },
       "connections": {
         "title": "Connexions",
-        "text": "Vos iPhone et iPad avec l'application nexbasket et ce qu'ils vous signalent."
+        "text": "Vos iPhone et iPad avec l'application nexbasket, les clés API et les outils d'IA qui travaillent avec vos listes."
       },
       "server-connections": {
         "title": "Connexions",
-        "text": "Si l'application iPhone et iPad peut se connecter et si de nouveaux appareils peuvent être associés."
+        "text": "Comment l'application iPhone et iPad, les programmes et les outils d'IA se connectent à nexbasket."
       }
-    },
-    "appSwitches": {
-      "title": "Application iPhone et iPad",
-      "text": "S'applique à tous les comptes de ce serveur.",
-      "app": "Autoriser l'application iPhone",
-      "appHint": "Décoché, aucune application n'entre ; les appareils associés attendent et refonctionnent dès que c'est recoché.",
-      "pairing": "Associer de nouveaux appareils",
-      "pairingHint": "Décoché, les appareils associés restent, mais aucun nouveau ne s'ajoute.",
-      "failed": "Cela n'a pas fonctionné. Réessayez."
     },
     "notifications": {
       "noAddress": "Votre compte n'a pas encore d'adresse e-mail. Ajoutez-la dans Profil.",
@@ -529,5 +523,16 @@
     "back": "Retour",
     "remove": "Supprimer",
     "removeName": "Supprimer {{name}}"
+  },
+  "mcp": {
+    "areas": "Listes",
+    "tools": {
+      "list_lists": "Afficher les listes",
+      "list_entries": "Lire les articles",
+      "add_entry": "Ajouter un article",
+      "update_entry": "Modifier ou déplacer un article",
+      "check_entry": "Cocher un article",
+      "remove_entry": "Retirer un article"
+    }
   }
 }

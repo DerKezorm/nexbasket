@@ -1,10 +1,10 @@
 """The operator's own languages, from the shared module ``sprachen`` (``app/vendor/nexsprachen``, sprachen 1.0.0).
 
-JSON files in ``<data_dir>/locales`` (or ``NEXBASKET_LOCALES_DIR``), as before: every file there stays valid. German and
-English ship inside the frontend; a file for one of them lays its texts over the shipped ones, any other is a language
-of its own, and what it leaves out appears in English. The checks (code, size, depth, texts only, nothing outside the
-folder), the list, reading, saving and removing all live in the module now; this file only tells it what is nexbasket's
-own and keeps the names every caller used (``from app.services import locales``).
+JSON files in ``<data_dir>/locales`` (or ``NEXBASKET_LOCALES_DIR``), as before: every file there stays valid. German,
+English and French ship inside the frontend; a file for one of them lays its texts over the shipped ones, any other is
+a language of its own, and what it leaves out appears in English. The checks (code, size, depth, texts only, nothing
+outside the folder), the list, reading, saving and removing all live in the module now; this file only tells it what is
+nexbasket's own and keeps the names every caller used (``from app.services import locales``).
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from ..vendor import nexsprachen
 from ..vendor.nexsprachen import *
 
 #: The languages nexbasket ships, in its order, each named in itself.
-BUILT_IN = {"de": "Deutsch", "en": "English"}
+BUILT_IN = {"de": "Deutsch", "en": "English", "fr": "Français"}
 
 
 def locales_folder() -> Path:

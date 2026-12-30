@@ -168,11 +168,12 @@ def test_frame_ac6_the_page_itself_is_the_app_which_sends_to_the_sign_in(client:
 
 def test_frame_ac7_the_built_in_languages_are_those_of_the_module_sprachen(client: TestClient,
                                                                             operator: Account) -> None:
-    assert locales.BUILT_IN == nexsprachen.AppConfig(app_name="x", folder=Path(".")).built_in
+    # The module's own and French, which nexbasket ships beside them.
+    assert locales.BUILT_IN == {**nexsprachen.AppConfig(app_name="x", folder=Path(".")).built_in, "fr": "Français"}
     listed = client.get("/api/locales").json()
     assert [(entry["code"], entry["name"], entry["built_in"]) for entry in listed] == [
-        ("de", "Deutsch", True), ("en", "English", True)]
-    for code in ("de", "en"):
+        ("de", "Deutsch", True), ("en", "English", True), ("fr", "Français", True)]
+    for code in ("de", "en", "fr"):
         assert client.put("/api/me/language", json={"language": code}).json()["language"] == code
 
 

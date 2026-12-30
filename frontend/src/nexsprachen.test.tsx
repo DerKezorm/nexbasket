@@ -25,6 +25,7 @@ const APP = 'nexbasket'
 const BUILT_IN = [
   { code: 'de', name: 'Deutsch' },
   { code: 'en', name: 'English' },
+  { code: 'fr', name: 'Français' },
 ]
 // APP (since 1.0.2): the English texts the page makes the template from (what it hands `LanguagesCard template`):
 // nexbasket's own with the shared modules' and, under `_module`, every module's words (sprachen 1.1.0), as the card

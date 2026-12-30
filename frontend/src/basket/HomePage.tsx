@@ -12,13 +12,13 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { useTitle } from '../lib/title'
 import { basketApi, newId, useLearned, useLive, type Entry, type Stats } from './api'
-import { freeDraft, qtyText, suggest, view, type Draft } from './engine'
+import { freeDraft, suggest, view, type Draft } from './engine'
 import { ListDialog } from './ListDialog'
 import { useListMenu } from './ListMenu'
 import { bought, change, dated, doings, inMonth, PERSON_COLORS, thingKey, things } from './stats'
 import { reloadLists, useLists } from './store'
 import { FoodIcon, ListMark, People } from './ui'
-import { useLang, useLocale, when } from './util'
+import { amountText, useLang, useLocale, when } from './util'
 
 const TARGET = 'nexbasket.home.target'
 /** How far back the start looks: this month and the one before, for comparing. */
@@ -201,7 +201,7 @@ export function HomePage() {
                 <button key={draft.item + draft.variant + draft.label} type="button" className="nb-chip flex items-center gap-1.5 pl-1.5" onClick={() => void put(draft)}>
                   <FoodIcon name={draft.icon} size={22} />
                   {view(draft, lang).label}
-                  {qtyText(draft, lang) && <span className="text-[var(--act)]">{qtyText(draft, lang)}</span>}
+                  {amountText(draft, lang) && <span className="text-[var(--act)]">{amountText(draft, lang)}</span>}
                 </button>
               ))}
             </div>

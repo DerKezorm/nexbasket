@@ -1,8 +1,11 @@
-/** The two shipped languages have the same keys, the same placeholders, and no dashes as pauses. */
+/** The shipped languages have the same keys, the same placeholders, and no dashes as pauses. */
 
 import { NEXUI_TEXTS } from '../vendor/nexui'
 import deOwn from './de.json'
 import enOwn from './en.json'
+import frOwn from './fr.json'
+import frOidc from './oidc.fr.json'
+import enOidc from '../vendor/nexoidc/oidc.en.json'
 
 // nexbasket's own texts, as the app ships them.
 const de = deOwn
@@ -19,22 +22,35 @@ function flat(tree: Record<string, unknown>, prefix = ''): Map<string, string> {
 
 const german = flat(de)
 const english = flat(en)
+const french = flat(frOwn)
 
 describe('shipped languages', () => {
   it('have exactly the same keys', () => {
     expect([...german.keys()].filter((key) => !english.has(key))).toEqual([])
     expect([...english.keys()].filter((key) => !german.has(key))).toEqual([])
+    expect([...french.keys()].filter((key) => !english.has(key))).toEqual([])
+    expect([...english.keys()].filter((key) => !french.has(key))).toEqual([])
   })
 
   it('use the same placeholders for each key', () => {
     const holes = (text: string) => [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort()
-    const different = [...german].filter(([key, text]) => JSON.stringify(holes(text)) !== JSON.stringify(holes(english.get(key) ?? '')))
-    expect(different.map(([key]) => key)).toEqual([])
+    for (const other of [german, french]) {
+      const different = [...other].filter(([key, text]) => JSON.stringify(holes(text)) !== JSON.stringify(holes(english.get(key) ?? '')))
+      expect(different.map(([key]) => key)).toEqual([])
+    }
   })
 
   it('never pause with a dash', () => {
-    const dashed = [...german, ...english].filter(([, text]) => /[–—]/.test(text))
+    const dashed = [...german, ...english, ...french].filter(([, text]) => /[–—]/.test(text))
     expect(dashed.map(([key]) => key)).toEqual([])
+  })
+
+  it('have the French words of the shared sign-in, built like its English file', () => {
+    const holes = (text: string) => [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort()
+    const theirs = flat(frOidc)
+    const base = flat(enOidc)
+    expect([...theirs.keys()].sort()).toEqual([...base.keys()].sort())
+    expect([...theirs].filter(([key, text]) => JSON.stringify(holes(text)) !== JSON.stringify(holes(base.get(key) ?? ''))).map(([key]) => key)).toEqual([])
   })
 
   it('say trash in English, never bin', () => {

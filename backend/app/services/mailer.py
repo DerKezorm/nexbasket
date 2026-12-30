@@ -32,7 +32,7 @@ def configured(db: Session) -> bool:
 
 #: The languages of nexbasket's own words beside the post module's letters (the requests of AI programs, notifications):
 #: a language they have no words in falls through to the next.
-OWN_LANGUAGES = ("de", "en")
+OWN_LANGUAGES = ("de", "en", "fr")
 
 
 def _first(choices: Iterable[str | None], languages: Iterable[str]) -> str:

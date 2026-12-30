@@ -285,9 +285,10 @@ export function unitLabel(unit: string, lang: Lang): string {
   return (lang === 'en' ? en : de)[unit] || unit
 }
 
-export function qtyText(e: { qty?: number | null; unit?: string }, lang: Lang): string {
+/** `mark`: the decimal mark, the catalogue language's unless the page has its own (`amountText`). */
+export function qtyText(e: { qty?: number | null; unit?: string }, lang: Lang, mark = lang === 'de' ? ',' : '.'): string {
   if (!e.qty) return ''
-  const n = String(Math.round(e.qty * 100) / 100).replace('.', lang === 'de' ? ',' : '.')
+  const n = String(Math.round(e.qty * 100) / 100).replace('.', mark)
   return e.unit && e.unit !== 'pc' ? n + ' ' + unitLabel(e.unit, lang) : n + '×'
 }
 

@@ -77,7 +77,7 @@ logger = logging.getLogger("nexbasket.auth")
 router = APIRouter(prefix="/api", tags=["auth"])
 
 #: The languages inside the frontend; others come as files from the operator.
-SHIPPED = ("en", "de")
+SHIPPED = tuple(locales.BUILT_IN)
 #: Names a sign-in waiting for its second factor (``services/totp.py``), and nothing else.
 PENDING_COOKIE = "nexbasket_2fa" + get_settings().cookie_name_suffix()
 

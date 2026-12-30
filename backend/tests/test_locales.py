@@ -214,16 +214,16 @@ def test_a_file_too_large_is_refused_before_it_is_read(folder: Path, monkeypatch
 
 def test_the_list_names_the_built_in_languages_first_and_keeps_the_fields_of_before(client: TestClient,
                                                                                      folder: Path) -> None:
-    """sprachen 1.0.0: German and English first, marked ``built_in``, then the operator's files; every entry keeps
+    """sprachen 1.0.0: the shipped ones first, marked ``built_in``, then the operator's files; every entry keeps
     ``code``, ``name`` and ``keys`` of before; a file over a built-in language marks it ``own``."""
     put(folder, "es.json", GOOD)
     put(folder, "de.json", {"save": "Sichern!"})
     entries = client.get("/api/locales").json()
     assert [(entry["code"], entry["built_in"], entry["own"]) for entry in entries] == [
-        ("de", True, True), ("en", True, False), ("es", False, True),
+        ("de", True, True), ("en", True, False), ("fr", True, False), ("es", False, True),
     ]
     assert all({"code", "name", "keys"} <= set(entry) for entry in entries)
-    assert entries[0]["keys"] == 1 and entries[2] == {"code": "es", "name": "Español", "keys": 3, "built_in": False,
+    assert entries[0]["keys"] == 1 and entries[3] == {"code": "es", "name": "Español", "keys": 3, "built_in": False,
                                                       "own": True}
 
 
@@ -231,7 +231,7 @@ def test_the_list_names_the_built_in_languages_first_and_keeps_the_fields_of_bef
 # browser decides), a built-in code or the code of a usable file; anything else 422 ``unknown_language`` as before.
 @pytest.mark.parametrize(
     ("code", "taken"),
-    [("", True), ("de", True), ("en", True), ("es", True), ("pt-BR", True),
+    [("", True), ("de", True), ("en", True), ("fr", True), ("es", True), ("pt-BR", True),
      ("xx", False), ("it", False), ("EN", False), ("es_ES", False), ("nl", False)],
 )
 def test_the_old_way_takes_a_language_as_before(

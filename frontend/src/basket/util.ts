@@ -2,7 +2,7 @@
 import i18next from 'i18next'
 import { useTranslation } from 'react-i18next'
 
-import type { Lang } from './engine'
+import { qtyText, type Lang } from './engine'
 
 export function useLang(): Lang {
   const { i18n } = useTranslation()
@@ -32,6 +32,11 @@ function usable(code: string | undefined): string {
 /** The decimal mark of a language: "," in German or French, "." in English. */
 export function decimalMark(locale: string): string {
   return new Intl.NumberFormat(locale).formatToParts(1.5).find((part) => part.type === 'decimal')?.value ?? '.'
+}
+
+/** A quantity as an entry shows it: the unit in the catalogue's words, the number as the page writes numbers. */
+export function amountText(e: { qty?: number | null; unit?: string }, lang: Lang): string {
+  return qtyText(e, lang, decimalMark(currentLocale()))
 }
 
 /** "gerade eben", "vor 5 Min.", "gestern" … in the reader's language. */

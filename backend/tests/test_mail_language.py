@@ -104,7 +104,7 @@ def test_a_mail_somebody_sends_off_puts_the_sender_between_the_receiver_and_the_
 
 def test_nexbaskets_own_words_take_the_same_chain_where_they_have_the_language(
         client: TestClient, operator: Account) -> None:
-    """The mails, the requests of AI programs and the notifications speak German and English only:
+    """The mails, the requests of AI programs and the notifications speak German, English and French:
     the account module's chain (own, browser's, the operator's own and browser's), a language without words of nexbasket
     falls through to the next."""
     make_account("zoe")
@@ -118,8 +118,12 @@ def test_nexbaskets_own_words_take_the_same_chain_where_they_have_the_language(
     _set("zoe", language="fr", browser_language="de-AT")
     with SessionLocal() as db:
         zoe = db.query(Account).filter_by(name="zoe").one()
-        assert mailer.language_for(db, zoe) == "de", "no words of nexbasket in French: the browser's German"
+        assert mailer.language_for(db, zoe) == "fr"
         assert mailer.mail_language(db, zoe.id) == "fr", "the post module writes French"
+    _set("zoe", language="es", browser_language="de-AT")
+    with SessionLocal() as db:
+        zoe = db.query(Account).filter_by(name="zoe").one()
+        assert mailer.language_for(db, zoe) == "de", "no words of nexbasket in Spanish: the browser's German"
 
 
 def test_an_invitation_to_an_address_without_an_account_speaks_the_inviters_language(

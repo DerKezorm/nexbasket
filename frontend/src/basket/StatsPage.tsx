@@ -12,11 +12,11 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { useTitle } from '../lib/title'
 import { basketApi, type Stats } from './api'
-import { categoryName, qtyText, view } from './engine'
+import { categoryName, view } from './engine'
 import { bought, change, countBy, dated, daysOf, doings, inMonth, inYear, niceTop, perDay, perMonth, perWeekday, PERSON_COLORS, review, sameSpanBefore, things, totals, weekdaysBy, type Bought, type Thing } from './stats'
 import { useLists } from './store'
 import { FoodIcon, ListMark } from './ui'
-import { useLang, useLocale } from './util'
+import { amountText, useLang, useLocale } from './util'
 
 const TOP = 10
 
@@ -509,7 +509,7 @@ function TopThings({ ranked }: { ranked: Thing[] }) {
             key: thing.key,
             lead: <FoodIcon name={thing.sample.icon} size={30} />,
             label: v.label,
-            sub: [v.sub, thing.amount ? t('stats.amount', { amount: qtyText(thing.amount, lang) }) : ''].filter(Boolean).join(' · '),
+            sub: [v.sub, thing.amount ? t('stats.amount', { amount: amountText(thing.amount, lang) }) : ''].filter(Boolean).join(' · '),
             value: thing.count,
           }
         })}
@@ -555,7 +555,7 @@ function YearReview({ year, running, list, before, now, monthName, weekdayName }
                 <div className="text-[13px] text-mist-500">
                   {t('stats.times', { count: r.top.count })}
                   {r.every ? ' · ' + t('stats.every', { count: r.every }) : ''}
-                  {r.top.amount ? ' · ' + t('stats.amount', { amount: qtyText(r.top.amount, lang) }) : ''}
+                  {r.top.amount ? ' · ' + t('stats.amount', { amount: amountText(r.top.amount, lang) }) : ''}
                 </div>
               </div>
             </div>

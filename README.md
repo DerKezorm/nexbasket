@@ -27,7 +27,7 @@ at once.*
 
 ## What is there
 
-- **The icon finds itself.** About 90 items in 13 departments with their kinds, in German and English. Plurals,
+- **The icon finds itself.** About 90 items in 13 departments with their kinds, named in German and English. Plurals,
   compound words ("Schimmelkäse"), the words in any order ("Brot Toast") and typos are recognised. Quantity, unit and
   store come from the same line.
 - **Learns for everybody.** Give an unknown entry an icon once, and the word gets it on every list of the server. A list
@@ -46,8 +46,10 @@ at once.*
   or also write, for all your lists or some of them. Both are off until the operator switches them on. See
   [For programs](#for-programs).
 - **Accounts and operation** as in every nex app: invitations, sign-in with a password, passkeys or an OpenID Connect
-  provider such as authentik, a second factor, mail, backups, a log, update checks, German and English, light and
-  dark, installable as a web app.
+  provider such as authentik, a second factor, mail, backups, a log, update checks, light and dark, installable
+  as a web app.
+- **In German, English and French,** and in any other language you add with a file of your own. The names of the items
+  and departments are German or English so far.
 
 ## Start
 
