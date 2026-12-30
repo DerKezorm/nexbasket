@@ -18,7 +18,7 @@ import { useListMenu } from './ListMenu'
 import { bought, change, dated, doings, inMonth, PERSON_COLORS, thingKey, things } from './stats'
 import { reloadLists, useLists } from './store'
 import { FoodIcon, ListMark, People } from './ui'
-import { useLang, when } from './util'
+import { useLang, useLocale, when } from './util'
 
 const TARGET = 'nexbasket.home.target'
 /** How far back the start looks: this month and the one before, for comparing. */
@@ -40,6 +40,7 @@ function sameThing(a: Thing, b: Thing): boolean {
 export function HomePage() {
   const { t } = useTranslation()
   const lang = useLang()
+  const locale = useLocale()
   useTitle(t('basket.shopping'))
   const navigate = useNavigate()
   const lists = useLists()
@@ -146,7 +147,7 @@ export function HomePage() {
     <div className="nb mx-auto w-full max-w-[1180px] px-4 pt-5 pb-10 md:px-8 md:pt-8" data-testid="home">
       <h1 className="m-0 text-[28px] font-extrabold tracking-[-0.02em] text-mist-100 md:text-[32px]">{t('basket.shopping')}</h1>
       <p className="m-0 mt-1 mb-5 text-sm text-mist-500">
-        {new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long' }).format(now)}
+        {new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(now)}
         {lists && lists.length > 0 ? ' · ' + t('home.summary', { count: open, lists: lists.filter((list) => list.open > 0).length }) : ''}
       </p>
 
@@ -247,7 +248,7 @@ export function HomePage() {
                   <button key={thingKey(p)} type="button" className="nb-chip flex items-center gap-1.5 pl-1.5" onClick={() => void put(draftOf(p))}>
                     <FoodIcon name={p.icon} size={22} />
                     {view(p, lang).label}
-                    <span className="text-xs text-mist-500">{when(p.at, lang)}</span>
+                    <span className="text-xs text-mist-500">{when(p.at)}</span>
                   </button>
                 ))}
               </div>
@@ -261,11 +262,11 @@ export function HomePage() {
         <Tile value={String(fresh)} label={t('basket.news')} sub={t('basket.newsSub')} />
         <Tile
           value={String(thisMonth.length)}
-          label={t('home.boughtMonth', { month: new Intl.DateTimeFormat(lang, { month: 'long' }).format(now) })}
+          label={t('home.boughtMonth', { month: new Intl.DateTimeFormat(locale, { month: 'long' }).format(now) })}
           sub={lastMonth.length ? t('home.vsLastMonth', { count: lastMonth.length }) : t('home.noneBefore')}
           delta={monthDelta}
         />
-        <Tile value={last ? when(last.at, lang) : '–'} label={t('home.lastShopped')} sub={last ? t('home.thingsThatDay', { count: lastDay }) : t('home.notYet')} small />
+        <Tile value={last ? when(last.at) : '–'} label={t('home.lastShopped')} sub={last ? t('home.thingsThatDay', { count: lastDay }) : t('home.notYet')} small />
       </div>
 
       <div className="mt-6 flex flex-wrap items-start gap-6">
@@ -338,7 +339,7 @@ export function HomePage() {
             {people.length > 0 && (
               <section className="nn-card p-4" data-testid="home-who">
                 <h2 className="nb-sec mt-0 mb-3">
-                  {t('home.who')} <span className="font-normal tracking-normal normal-case">· {new Intl.DateTimeFormat(lang, { month: 'long' }).format(now)}</span>
+                  {t('home.who')} <span className="font-normal tracking-normal normal-case">· {new Intl.DateTimeFormat(locale, { month: 'long' }).format(now)}</span>
                 </h2>
                 <ol className="m-0 flex list-none flex-col gap-3 p-0">
                   {people.map((p, i) => {
@@ -375,8 +376,8 @@ export function HomePage() {
                     <li key={row.key} className={'flex items-center gap-2.5 py-2 ' + (i ? 'border-t border-ink-700' : '')}>
                       <FoodIcon name={row.icon} size={24} />
                       <span className="min-w-0 flex-1 text-[13px] leading-snug">{row.text}</span>
-                      <span className="shrink-0 text-xs text-mist-500" title={new Date(row.at).toLocaleString(lang)}>
-                        {when(row.at, lang)}
+                      <span className="shrink-0 text-xs text-mist-500" title={new Date(row.at).toLocaleString(locale)}>
+                        {when(row.at)}
                       </span>
                     </li>
                   ))}

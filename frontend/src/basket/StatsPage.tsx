@@ -16,13 +16,14 @@ import { categoryName, qtyText, view } from './engine'
 import { bought, change, countBy, dated, daysOf, doings, inMonth, inYear, niceTop, perDay, perMonth, perWeekday, PERSON_COLORS, review, sameSpanBefore, things, totals, weekdaysBy, type Bought, type Thing } from './stats'
 import { useLists } from './store'
 import { FoodIcon, ListMark } from './ui'
-import { useLang } from './util'
+import { useLang, useLocale } from './util'
 
 const TOP = 10
 
 export function StatsPage() {
   const { t } = useTranslation()
   const lang = useLang()
+  const locale = useLocale()
   const asked = useParams().listId
   const listId = asked === undefined ? null : Number(asked)
   const navigate = useNavigate()
@@ -54,8 +55,8 @@ export function StatsPage() {
     return out
   }, [stats, now, year])
 
-  const fmt = useMemo(() => new Intl.NumberFormat(lang), [lang])
-  const monthName = (m: number, style: 'long' | 'short' = 'long') => new Intl.DateTimeFormat(lang, { month: style }).format(new Date(2000, m, 1))
+  const fmt = useMemo(() => new Intl.NumberFormat(locale), [locale])
+  const monthName = (m: number, style: 'long' | 'short' = 'long') => new Intl.DateTimeFormat(locale, { month: style }).format(new Date(2000, m, 1))
 
   const header = (
     <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -145,7 +146,7 @@ export function StatsPage() {
   const byWeekday = shopping.length > 1 ? weekdaysBy(current, shopping.map((p) => p.key)) : null
   const departments = countBy(current, (p) => p.cat)
   const weekdays = perWeekday(current)
-  const weekdayName = (d: number, style: 'long' | 'short' = 'short') => new Intl.DateTimeFormat(lang, { weekday: style }).format(new Date(2024, 0, 1 + d))
+  const weekdayName = (d: number, style: 'long' | 'short' = 'short') => new Intl.DateTimeFormat(locale, { weekday: style }).format(new Date(2024, 0, 1 + d))
 
   return (
     <Shell>
@@ -188,7 +189,7 @@ export function StatsPage() {
         <Tile label={t('stats.purchases')} value={fmt.format(sum.count)} delta={change(sum.count, prev.count)} compare={compareWith} />
         <Tile label={t('stats.things')} value={fmt.format(sum.things)} delta={change(sum.things, prev.things)} compare={compareWith} />
         <Tile label={t('stats.days')} value={fmt.format(sum.days)} delta={change(sum.days, prev.days)} compare={compareWith} />
-        <Tile label={t('stats.perWeek')} value={new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(sum.count / Math.max(weeks, 1))} sub={running ? t('stats.soFar') : undefined} />
+        <Tile label={t('stats.perWeek')} value={new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(sum.count / Math.max(weeks, 1))} sub={running ? t('stats.soFar') : undefined} />
       </div>
 
       {current.length === 0 ? (
@@ -217,7 +218,7 @@ export function StatsPage() {
               <Columns
                 values={perDay(current, new Date(year, month + 1, 0).getDate())}
                 labels={Array.from({ length: new Date(year, month + 1, 0).getDate() }, (_, d) => ([0, 4, 9, 14, 19, 24, 29].includes(d) ? String(d + 1) : ''))}
-                titles={Array.from({ length: new Date(year, month + 1, 0).getDate() }, (_, d) => new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', month: 'long' }).format(new Date(year, month, d + 1)))}
+                titles={Array.from({ length: new Date(year, month + 1, 0).getDate() }, (_, d) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'long' }).format(new Date(year, month, d + 1)))}
                 unit={(n) => t('stats.purchasesCount', { count: n })}
                 testId="stats-days"
               />
@@ -329,12 +330,12 @@ function Tile({ label, value, delta, compare, sub }: { label: string; value: str
 /** Columns from one baseline, the highest named on its cap, every one in its tooltip; a dashed line for a reference. */
 function Columns({ values, labels, titles, unit, reference, onPick, pickHint, parts, short = false, testId }: { values: number[]; labels: string[]; titles: string[]; unit: (n: number) => string; reference?: { value: number; label: string }; onPick?: (i: number) => void; pickHint?: string; parts?: number[][]; short?: boolean; testId?: string }) {
   const { t } = useTranslation()
-  const lang = useLang()
+  const locale = useLocale()
   const top = niceTop(Math.max(...values, reference?.value ?? 0))
   const most = values.indexOf(Math.max(...values))
   const height = short ? 120 : 170
   const ticks = [top, top / 2, 0]
-  const fmt = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 })
+  const fmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
   return (
     <div data-testid={testId}>
       <div className="nb-plot" style={{ height }}>
@@ -408,9 +409,9 @@ function Columns({ values, labels, titles, unit, reference, onPick, pickHint, pa
 /** Who did what in the span: put on, bought, taken off without buying, and the share of what was bought. */
 function People({ rows, name, lead }: { rows: { key: string; added: number; bought: number; removed: number }[]; name: (key: string) => string; lead: (key: string) => ReactNode }) {
   const { t } = useTranslation()
-  const lang = useLang()
-  const fmt = new Intl.NumberFormat(lang)
-  const pct = new Intl.NumberFormat(lang, { style: 'percent' })
+  const locale = useLocale()
+  const fmt = new Intl.NumberFormat(locale)
+  const pct = new Intl.NumberFormat(locale, { style: 'percent' })
   const all = rows.reduce((sum, row) => sum + row.bought, 0)
   const sum = (field: 'added' | 'bought' | 'removed') => rows.reduce((total, row) => total + row[field], 0)
   return (
@@ -469,9 +470,9 @@ function People({ rows, name, lead }: { rows: { key: string; added: number; boug
 
 /** A ranking: a bar per row from one baseline, its number at the tip. */
 function Bars({ rows, total }: { rows: { key: string; lead?: ReactNode; label: string; sub?: string; value: number }[]; total: number }) {
-  const lang = useLang()
-  const fmt = new Intl.NumberFormat(lang)
-  const pct = new Intl.NumberFormat(lang, { style: 'percent' })
+  const locale = useLocale()
+  const fmt = new Intl.NumberFormat(locale)
+  const pct = new Intl.NumberFormat(locale, { style: 'percent' })
   const max = Math.max(...rows.map((row) => row.value), 1)
   return (
     <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
@@ -527,9 +528,10 @@ function TopThings({ ranked }: { ranked: Thing[] }) {
 function YearReview({ year, running, list, before, now, monthName, weekdayName }: { year: number; running: boolean; list: Bought[]; before: Bought[]; now: Date; monthName: (m: number) => string; weekdayName: (d: number, style?: 'long' | 'short') => string }) {
   const { t } = useTranslation()
   const lang = useLang()
+  const locale = useLocale()
   const r = useMemo(() => review(year, list, before, now), [year, list, before, now])
-  const fmt = new Intl.NumberFormat(lang)
-  const date = (when: Date) => new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long' }).format(when)
+  const fmt = new Intl.NumberFormat(locale)
+  const date = (when: Date) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(when)
   const name = (thing: Thing) => view(thing.sample, lang).label
   return (
     <section className="nb-review mb-5" data-testid="stats-review">

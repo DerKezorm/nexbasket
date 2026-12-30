@@ -27,7 +27,7 @@ import { EntryRows, History } from './EntryRows'
 import { QuickPick } from './QuickPick'
 import { ShareList } from './Share'
 import { AddedBy, FoodIcon, ListMark, People, Section } from './ui'
-import { useLang } from './util'
+import { decimalMark, useLang, useLocale } from './util'
 
 const HOLD_MS = 450
 const STRIP_MS = 9000
@@ -648,6 +648,7 @@ const STRIP_UNITS = ['', 'g', 'kg', 'l', 'pack']
 function StripBar({ entry, dup, onPatch, onDetails, onClose, onTouch }: { entry: Entry; dup: boolean; onPatch: (change: EntryChange) => void; onDetails: () => void; onClose: () => void; onTouch: () => void }) {
   const { t } = useTranslation()
   const lang = useLang()
+  const locale = useLocale()
   const v = view(entry, lang)
   const it = entry.item ? item(entry.item) : null
   const [note, setNote] = useState(entry.comment)
@@ -686,7 +687,7 @@ function StripBar({ entry, dup, onPatch, onDetails, onClose, onTouch }: { entry:
           <Minus className="mx-auto h-4 w-4" />
         </button>
         <span style={{ minWidth: 28, textAlign: 'center', fontWeight: 800, fontSize: 16, flex: 'none' }} className="tabular-nums" data-testid="strip-qty">
-          {String(qty).replace('.', lang === 'de' ? ',' : '.')}
+          {String(qty).replace('.', decimalMark(locale))}
         </span>
         <button type="button" className="nb-chip" style={{ width: 36, padding: 0, flex: 'none' }} aria-label={t('basket.more')} onClick={() => onPatch({ qty: qty + step })} data-testid="strip-plus">
           <Plus className="mx-auto h-4 w-4" />
