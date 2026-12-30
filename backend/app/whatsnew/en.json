@@ -1,4 +1,24 @@
 {
+  "0.5.0": {
+    "lead": "nexbasket speaks French now, and whoever signs in only through a provider can move to another one by themselves.",
+    "sections": [
+      {
+        "title": "French",
+        "where": "My account › Profile › Language",
+        "body": "Pages, mails and notifications now come in French too, translated by AlanCretel. A browser set to French shows it by itself. The names of the items and departments are still German and English only; on a French page they appear in English."
+      },
+      {
+        "title": "Moving to another provider",
+        "where": "My account › Security › Sign-in providers",
+        "body": "An account without a password can now link a second provider and unlink the old one afterwards. To be safe, you sign in once more at the provider you already have."
+      }
+    ],
+    "smallTitle": "Also",
+    "small": [
+      "Dates and numbers follow the language of the page, also for a language the operator added.",
+      "Where a change needs a fresh sign-in at the provider, the button for it now stands right beside it."
+    ]
+  },
   "0.4.1": {
     "lead": "What is on the list already no longer counts up twice when the connection is poor.",
     "sections": [

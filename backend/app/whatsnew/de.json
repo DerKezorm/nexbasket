@@ -1,4 +1,24 @@
 {
+  "0.5.0": {
+    "lead": "nexbasket spricht jetzt auch Französisch, und wer sich nur über einen Anbieter anmeldet, kann selbst zu einem anderen wechseln.",
+    "sections": [
+      {
+        "title": "Französisch",
+        "where": "Mein Konto › Profil › Sprache",
+        "body": "Seiten, Mails und Mitteilungen gibt es jetzt auch auf Französisch, übersetzt von AlanCretel. Ein französisch eingestellter Browser zeigt es von allein. Die Namen der Artikel und Abteilungen gibt es weiter nur auf Deutsch und Englisch; auf einer französischen Seite stehen sie auf Englisch."
+      },
+      {
+        "title": "Zu einem anderen Anbieter wechseln",
+        "where": "Mein Konto › Sicherheit › Anmeldeanbieter",
+        "body": "Ein Konto ohne Passwort kann jetzt einen zweiten Anbieter verknüpfen und den alten danach lösen. Zur Sicherheit meldest du dich dabei noch einmal bei dem Anbieter an, den du schon hast."
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "Datum und Zahlen richten sich nach der Sprache der Seite, auch bei einer Sprache, die der Betreiber selbst hinzugefügt hat.",
+      "Verlangt eine Änderung eine frische Anmeldung beim Anbieter, steht der Knopf dafür jetzt gleich daneben."
+    ]
+  },
   "0.4.1": {
     "lead": "Was schon auf der Liste steht, wird bei schlechter Verbindung nicht mehr doppelt hochgezählt.",
     "sections": [
