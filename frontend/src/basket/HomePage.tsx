@@ -304,9 +304,10 @@ export function HomePage() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-mist-100">{list.name}</span>
-                    <span className="block truncate text-[13px] text-mist-500">
-                      {t('basket.openCount', { count: list.open })}
-                      {list.new > 0 && <span className="font-semibold text-accent-400"> · {t('basket.newFrom', { count: list.new })}</span>}
+                    {/* Longer languages (French) wrap before the news instead of cutting it off. */}
+                    <span className="block text-[13px] text-mist-500">
+                      {t('basket.openCount', { count: list.open })}{' '}
+                      {list.new > 0 && <span className="whitespace-nowrap font-semibold text-accent-400">· {t('basket.newFrom', { count: list.new })}</span>}
                     </span>
                   </span>
                   {list.members.length > 1 && <People members={list.members} />}
